@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gitar kat haritası</title>
-<meta name="claude:search" content="Gitar sapı üzerine kendi açtığın ve adlandırdığın sekmelerde kat (derece) haritalarını 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, 6. tel üstte; tellere dokununca nota sesi çalar. Ayrı bir bölümde I ii iii IV V vi vii° akor dereceleri tablosu var; 3, 4 veya 5 perdelik akor diyagramına nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Fretboard ve chord chart editörü.">
+<meta name="claude:search" content="Gitar sapı üzerine kendi açtığın ve adlandırdığın sekmelerde kat (derece) haritalarını her biri ayrı renkli 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, 6. tel üstte; tellere dokununca nota sesi çalar. Ayrı bir bölümde I ii iii IV V vi vii° akor dereceleri tablosu var; 3, 4 veya 5 perdelik akor diyagramına nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Fretboard ve chord chart editörü.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -36,8 +36,8 @@ button,select,input{font:inherit;color:inherit}
 .info{color:var(--mut);margin:14px 0 6px;min-height:1.55em}
 .info b{color:var(--ink)}
 .pal{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.pal button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:800 20px/1 var(--hd);cursor:pointer;color:var(--y)}
-.pal button[aria-pressed=true]{background:var(--y);color:#1a120e;border-color:var(--y)}
+.pal button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:800 20px/1 var(--hd);cursor:pointer;color:var(--c,var(--y))}
+.pal button[aria-pressed=true]{background:var(--c,var(--y));color:#1a120e;border-color:var(--c,var(--y))}
 .pal .wide{width:auto;border-radius:22px;padding:0 14px;font:700 15px/1 Nunito,system-ui,sans-serif}
 .boardwrap{overflow-x:auto;margin:6px 0 0;padding-bottom:4px}
 .boardwrap svg{display:block;margin:0 0 0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -124,7 +124,7 @@ footer{color:var(--mut);font-size:14px}
     <div class="deg" aria-labelledby="h-deg">
       <h3 id="h-deg">Akor dereceleri</h3>
       <div class="dgrid">
-        <span class="n">1.</span><span class="n">2.</span><span class="n">3.</span><span class="n">4.</span><span class="n">5.</span><span class="n">6.</span><span class="n">7.</span>
+        <span class="n" style="color:#ffd23f">1.</span><span class="n" style="color:#ff8c42">2.</span><span class="n" style="color:#ff5c5c">3.</span><span class="n" style="color:#b28dff">4.</span><span class="n" style="color:#2fd1c5">5.</span><span class="n" style="color:#b8e04a">6.</span><span class="n" style="color:#e0b07a">7.</span>
         <span class="r maj">I</span><span class="r min">ii</span><span class="r min">iii</span><span class="r maj">IV</span><span class="r maj">V</span><span class="r min">vi</span><span class="r dim">vii°</span>
       </div>
       <div class="legend">
@@ -199,7 +199,8 @@ maps = maps.filter(m => m && m.id && m.marks && typeof m.marks === 'object');
 const saveMaps = () => store('kat.maps2', maps);
 const cur = () => maps.find(m => m.id === P.active) || null;
 if (!cur()) P.active = maps.length ? maps[0].id : null;
-const numCol = d => d == null ? '#f6eee2' : '#ffd23f';
+const NC = ['#ffd23f','#ff8c42','#ff5c5c','#b28dff','#2fd1c5','#b8e04a','#e0b07a'];   // 1–7 numaralarının renkleri (derece tablosundaki pembe/mavi/yeşilden farklı)
+const numCol = d => d == null ? '#f6eee2' : NC[d];
 
 /* ---------- sound ---------- */
 let AC = null;
@@ -267,7 +268,7 @@ function drawBoard(){
   for (const [key, d] of Object.entries(marks())){
     const [s, fr] = key.split('-').map(Number);
     const cx = cell(fr), cy = y(rowIdx(s));
-    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd23f"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r * 1.2}" fill="#1a120e">${d + 1}</text>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${NC[d]}"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r * 1.2}" fill="#1a120e">${d + 1}</text>`;
   }
   for (const s of STR) for (let fr = 0; fr <= FRETS; fr++){
     const x1 = fr === 0 ? nut : wire(fr), x2 = fr === 0 ? nut + open : wire(fr - 1), i = rowIdx(s);
@@ -288,7 +289,7 @@ function renderControls(){
   $('tabs').hidden = !maps.length;
   $('mrow').hidden = !m; $('pbar').hidden = !m;
   if (m && document.activeElement !== $('mname')) $('mname').value = m.name;
-  $('pal').innerHTML = [0,1,2,3,4,5,6].map(d => `<button data-p="${d}" aria-pressed="${B.pick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
+  $('pal').innerHTML = [0,1,2,3,4,5,6].map(d => `<button data-p="${d}" style="--c:${NC[d]}" aria-pressed="${B.pick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
     + `<button class="wide" data-p="-1" aria-pressed="${B.pick === -1}">Silgi</button>`;
   $('mundo').disabled = !(B.hist[P.active] || []).length;
   $('mclear').disabled = !Object.keys(marks()).length;
@@ -387,7 +388,7 @@ function renderEditor(){
   $('sv').textContent = E.start;
   for (const b of $('widths').children) b.setAttribute('aria-pressed', +b.dataset.w === E.width);
   $('cpal').innerHTML = `<button class="wide" data-c="" aria-pressed="${cpick === null}">Boş nokta</button>`
-    + [0,1,2,3,4,5,6].map(d => `<button data-c="${d}" aria-pressed="${cpick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
+    + [0,1,2,3,4,5,6].map(d => `<button data-c="${d}" style="--c:${NC[d]}" aria-pressed="${cpick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
     + `<button class="wide" data-c="x" aria-pressed="${cpick === 'x'}">Silgi</button>`;
   const nm = E.name.trim();
   $('cname').textContent = nm || 'Akor adı';
