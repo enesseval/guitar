@@ -38,6 +38,12 @@ button,select,input{font:inherit;color:inherit}
 .pal{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .pal button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:800 20px/1 var(--hd);cursor:pointer;color:var(--c,var(--y))}
 .pal button[aria-pressed=true]{background:var(--c,var(--y));color:#1a120e;border-color:var(--c,var(--y))}
+.tog{display:inline-flex;align-items:center;gap:10px;margin-left:auto}
+.tog .sw{position:relative;width:36px;height:22px;border-radius:11px;background:var(--line);flex:none}
+.tog .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mut)}
+.tog[aria-pressed=true]{background:var(--y);color:#1a120e;border-color:var(--y)}
+.tog[aria-pressed=true] .sw{background:#1a120e}
+.tog[aria-pressed=true] .sw::after{left:17px;background:var(--y)}
 .pal .wide{width:auto;border-radius:22px;padding:0 14px;font:700 15px/1 Nunito,system-ui,sans-serif}
 .boardwrap{overflow-x:auto;margin:6px 0 0;padding-bottom:4px}
 .boardwrap svg{display:block;margin:0 0 0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -84,7 +90,7 @@ footer{color:var(--mut);font-size:14px}
 .toast button{min-height:40px;border:0;border-radius:10px;background:#1a120e;color:var(--y);padding:0 14px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.ed{grid-template-columns:minmax(0,1fr)}.edctl{max-width:none}}
 @media(max-width:560px){.cname{font-size:34px}}
-@media(prefers-reduced-motion:no-preference){.tabs button,.seg button,.card{transition:background .15s,border-color .15s,color .15s}}
+@media(prefers-reduced-motion:no-preference){.tabs button,.seg button,.card,.tog{transition:background .15s,border-color .15s,color .15s}.tog .sw::after{transition:left .15s}}
 </style>
 </head>
 <body>
@@ -101,6 +107,7 @@ footer{color:var(--mut);font-size:14px}
     <div class="bar">
       <div class="tabs" id="tabs" role="tablist" aria-label="Haritalar"></div>
       <button class="btn" id="madd" type="button">+ Yeni harita</button>
+      <button class="btn tog" id="notes" type="button" aria-pressed="false"><span class="sw" aria-hidden="true"></span>Nota adları</button>
     </div>
     <div class="mname" id="mrow" style="margin-top:12px">
       <label class="field" for="mname">Harita adı<input id="mname" autocomplete="off" placeholder="ör. 6. tel kökü"></label>
@@ -183,9 +190,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---------- storage ---------- */
 function load(name, fb){ try { const v = JSON.parse(localStorage.getItem(name)); return v ?? fb; } catch { return fb; } }
 function store(name, v){ try { localStorage.setItem(name, JSON.stringify(v)); } catch {} }
-const P = Object.assign({active:null}, load('kat.prefs', {}));
+const P = Object.assign({active:null, notes:false}, load('kat.prefs', {}));
 const FLIP = P.top === 1;                          // eski "tel sırasını çevir" ayarıyla girilmiş veri
-const savePrefs = () => store('kat.prefs', {active:P.active});
+const savePrefs = () => store('kat.prefs', {active:P.active, notes:!!P.notes});
 let maps = load('kat.maps2', null);
 if (!Array.isArray(maps)){                         // eski sabit 6/5/4 haritalarından, dolu olanları sekmeye çevir
   const old = load('kat.maps', {}) || {};
@@ -233,6 +240,8 @@ const B = {pick:0, hist:{}};
 const marks = () => cur() ? cur().marks : {};
 const rowIdx = s => 6 - s;                         // 6. tel en üstte, 1. tel en altta
 const mapName = m => m.name.trim() || 'Yeni harita';
+const NN = ['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const noteName = (s, fr) => NN[(TUN[s] + fr) % 12];   // standart akort: 6-Mi 5-La 4-Re 3-Sol 2-Si 1-Mi
 
 function drawBoard(){
   const bw = $('bw'), svg = $('board');
@@ -267,6 +276,16 @@ function drawBoard(){
   }
 
   const r = Math.min(17, Math.min(cw, sh) * .38);
+  if (P.notes){                                   // nota adları: yarı saydam, işaretli yerlerin altında kalmaz
+    const mk = marks();
+    h += `<g opacity=".55" pointer-events="none">`;
+    for (const s of STR) for (let fr = 0; fr <= FRETS; fr++){
+      if ((s + '-' + fr) in mk) continue;
+      const nm = noteName(s, fr), cx = cell(fr), cy = y(rowIdx(s)), pw = nm.length * 7.5 + 10;
+      h += `<rect x="${cx - pw / 2}" y="${cy - 10}" width="${pw}" height="20" rx="10" fill="#1a120e"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f6eee2">${nm}</text>`;
+    }
+    h += `</g>`;
+  }
   for (const [key, d] of Object.entries(marks())){
     const [s, fr] = key.split('-').map(Number);
     const cx = cell(fr), cy = y(rowIdx(s));
@@ -291,6 +310,7 @@ function renderControls(){
   $('tabs').hidden = !maps.length;
   $('mrow').hidden = !m; $('pbar').hidden = !m;
   if (m && document.activeElement !== $('mname')) $('mname').value = m.name;
+  $('notes').setAttribute('aria-pressed', !!P.notes);
   $('pal').innerHTML = [0,1,2,3,4,5,6].map(d => `<button data-p="${d}" style="--c:${NC[d]}" aria-pressed="${B.pick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
     + `<button class="wide" data-p="-1" aria-pressed="${B.pick === -1}">Silgi</button>`;
   $('mundo').disabled = !(B.hist[P.active] || []).length;
@@ -314,13 +334,14 @@ $('mdel').addEventListener('click', () => {
   saveMaps(); savePrefs(); refreshMap();
   toast(`“${mapName(gone)}” silindi`, () => { maps.splice(i, 0, gone); P.active = gone.id; saveMaps(); savePrefs(); refreshMap(); });
 });
+$('notes').addEventListener('click', () => { P.notes = !P.notes; savePrefs(); renderControls(); drawBoard(); });
 $('pal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pick = +b.dataset.p; renderControls(); });
 $('mundo').addEventListener('click', () => { const h = B.hist[P.active]; const m = cur(); if (!h || !h.length || !m) return; m.marks = JSON.parse(h.pop()); saveMaps(); refreshMap(); });
 $('mclear').addEventListener('click', () => { const m = cur(); if (!m || !Object.keys(m.marks).length) return; pushHist(); m.marks = {}; saveMaps(); refreshMap(); });
 $('board').addEventListener('click', e => {
   const c = e.target.closest('[data-f]'); if (!c) return;
   const s = +c.dataset.s, fr = +c.dataset.f, key = s + '-' + fr, m = cur();
-  const where = `${s}. tel, ${fr === 0 ? 'açık' : fr + '. perde'}`;
+  const where = `${s}. tel, ${fr === 0 ? 'açık' : fr + '. perde'}${P.notes ? ' · ' + noteName(s, fr) : ''}`;
   if (!m){ pluck(TUN[s] + fr); renderInfo(`<b>${where}</b> · işaretlemek için önce “+ Yeni harita” ekle`); return; }
   if (B.pick === -1){
     if (key in m.marks){ pushHist(); delete m.marks[key]; saveMaps(); }

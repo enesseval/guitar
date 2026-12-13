@@ -16,9 +16,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin.
 
 - **Adres:** https://guitar-one-sooty.vercel.app
 - Vercel projesi `guitar` (`prj_jPMyY7ZvBK0nDHNvtfXXJq0sGLPh`), takım “Enes' projects” (`team_WHviu8QPSnbrky9Hg3x5em7G`). Framework yok, build yok.
-- **Git bağlı değil.** Vercel, `enesseval/guitar`'ı bağlamayı reddetti (“GitHub hesabına Login Connection ekle”). Git kaynaklı deploy da `git_info_fail` ile düştü.
-- Bu yüzden şimdilik **push otomatik yayına girmez.** Güncellemek için Vercel MCP `create_deployment` ile `index.html`'i dosya olarak gönder: `project: "guitar"`, `target: "production"`, `files: [{file:"index.html", encoding:"utf-8", data:…}]`. Sonra `list_deployment_files` ile dönen `uid`'i yereldeki `sha1sum index.html` ile karşılaştır.
-- Kullanıcı Vercel'de GitHub'ı bağlarsa (Account Settings → Authentication → GitHub) `create_git_project` ile repo bağlanabilir. Ondan sonra varsayılan dala her push otomatik yayına girer.
+- **Git bağlı:** Kullanıcı `enesseval/guitar`'ı projeye bağladı. Push'lar otomatik deploy olur; üretim dalı repodaki varsayılan dal (`claude/adoring-cray-oopom1`). Başka dala push önizleme (preview) olur, gerekirse `request_promote` ile üretime alınır.
 
 ## Kullanıcının kararları (bunlara uy)
 
@@ -33,12 +31,13 @@ Kullanıcı Türkçe ve samimi konuşuyor (“hacı”). Cevaplar Türkçe olsun
 7. **1–7 numaralarının her birinin kendi rengi var:** 1 sarı `#ffd23f`, 2 turuncu `#ff8c42`, 3 kırmızı `#ff5c5c`, 4 mor `#b28dff`, 5 turkuaz `#2fd1c5`, 6 fıstık yeşili `#b8e04a`, 7 kum `#e0b07a`.
 8. **Roma rakamları (I ii iii IV V vi vii°) ayrı bir blokta** (akor kartı bölümünde “Akor dereceleri”). Kendi renkleri var: majör pembe `#ff5fd2`, minör mavi `#5fb4ff`, dim yeşil `#3fdc7a`. 1–7 renkleriyle karıştırılmamalı ve sapın hemen altında olmamalı. Sadece gösterge; tıklanınca bir şey olmaz.
 9. **Akor kartı:** 3/4/5 perde genişlik, başlangıç perdesi seçilir. Noktalar boş ya da 1–7 numaralı olabilir. Kafanın yanına dokununca açık (o) ya da susturulmuş (×) olur. Akor adını ve notu kullanıcı yazar. **Barre:** Barre seçiliyken önce bir uçtaki tele, sonra aynı perdede diğer uca dokunulur; Silgi barreyi de siler.
-10. **Tasarım:** Koyu gül ağacı/espresso zemin, sarı başlık bandı, Baloo 2 ve Nunito fontları. Kullanıcı tasarımı beğendi; korunmalı.
+10. **Nota adları (kullanıcı istedi):** Sapta “Nota adları” aç/kapa düğmesi var. Açıkken her tel/perdede nota adı (Do, Do#, Re … Si; diyez #) yarı saydam görünür; işaretli yerlerde gösterilmez. Kurala tek istisna budur ve varsayılan olarak kapalıdır.
+11. **Tasarım:** Koyu gül ağacı/espresso zemin, sarı başlık bandı, Baloo 2 ve Nunito fontları. Kullanıcı tasarımı beğendi; korunmalı.
 
 ## Teknik notlar
 
 - **localStorage anahtarları:**
-  - `kat.prefs`: `{active}`
+  - `kat.prefs`: `{active, notes}` (`notes`: nota adları açık mı)
   - `kat.maps2`: `[{id, name, marks:{"<tel>-<perde>": 0..6}}]`
   - `kat.cards`: `[{id, start, width, frets[6], labels[6], barres[{fr,a,b}], name, note}]`
   - `kat.draft2`: editördeki taslak
