@@ -94,7 +94,6 @@ footer{color:var(--mut);font-size:14px}
       <div class="seg" id="roots" role="group" aria-label="Hangi harita">
         <button data-r="6">6. tel kökü</button><button data-r="5">5. tel kökü</button><button data-r="4">4. tel kökü</button>
       </div>
-      <button class="btn" id="flip" type="button">Tel sırasını çevir</button>
     </div>
 
     <div class="bar" style="margin-top:12px">
@@ -201,7 +200,7 @@ function pluck(midi, delay=0){
 /* ---------- board ---------- */
 const B = {pick:0, hl:null, hist:{6:[], 5:[], 4:[]}};
 const marks = () => MAPS[P.root];
-const rowIdx = s => P.top === 6 ? 6 - s : s - 1;
+const rowIdx = s => 6 - s;                         // 6. tel en üstte, 1. tel en altta
 
 function drawBoard(){
   const bw = $('bw'), svg = $('board');
@@ -267,7 +266,6 @@ function refreshMap(){ renderControls(); drawBoard(); renderInfo(); }
 function pushHist(){ const h = B.hist[P.root]; h.push(JSON.stringify(marks())); if (h.length > 100) h.shift(); }
 
 $('roots').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; P.root = +b.dataset.r; B.hl = null; savePrefs(); refreshMap(); });
-$('flip').addEventListener('click', () => { P.top = P.top === 6 ? 1 : 6; savePrefs(); drawBoard(); renderEditor(); renderCards(); });
 $('pal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pick = +b.dataset.p; renderControls(); });
 $('mundo').addEventListener('click', () => { const h = B.hist[P.root]; if (!h.length) return; MAPS[P.root] = JSON.parse(h.pop()); saveMaps(); refreshMap(); });
 $('mclear').addEventListener('click', () => { if (!Object.keys(marks()).length) return; pushHist(); MAPS[P.root] = {}; saveMaps(); refreshMap(); });
@@ -340,6 +338,14 @@ let cpick = null, editingId = null;
 let cards = load('kat.cards', []);
 if (!Array.isArray(cards)) cards = [];
 cards = cards.filter(c => c && !c.ex).map(norm);    // eski sürümdeki örnek kartlar kaldırıldı
+/* Eski "tel sırasını çevir" ayarıyla (1. tel üstte) girilenleri, ekranda göründükleri yere taşı */
+if (P.top === 1){
+  for (const r of [6,5,4]) MAPS[r] = Object.fromEntries(Object.entries(MAPS[r]).map(([k, v]) => { const [st, f] = k.split('-'); return [(7 - +st) + '-' + f, v]; }));
+  const rev = c => { c.frets = [...c.frets].reverse(); c.labels = [...c.labels].reverse(); };
+  cards.forEach(rev); rev(E);
+  P.top = 6;
+  store('kat.maps', MAPS); store('kat.cards', cards); store('kat.draft2', E); savePrefs();
+}
 const saveCards = () => store('kat.cards', cards);
 const saveDraft = () => store('kat.draft2', E);
 const sounding = c => STR.map((s, i) => c.frets[i] == null ? null : TUN[s] + c.frets[i]).filter(m => m != null);
