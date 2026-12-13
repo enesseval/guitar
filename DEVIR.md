@@ -12,14 +12,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin.
   - Güncellemek için: `publish_files` ile `index.html` gönder, slug ve base_version ver.
 - **Ortam:** Bu repo için kişisel bir bulut ortamı açıldı: `guitar`. Yeni oturumu bu ortamda başlat. İçinde kayıtlı token yok.
 
-## Bekleyen iş: Vercel'de yayınlamak
+## Vercel'de yayında
 
-- Önceki oturumda Vercel bağlantısında (MCP) proje oluşturma ya da deploy aracı görünmüyordu. Sadece AI Gateway, board, firewall bypass, kredi ve sandbox masaüstü araçları vardı; `list_teams` bile yoktu.
-- Yeni oturumda önce Vercel bağlantısının deploy araçlarını ara (ToolSearch: `+Vercel deploy`, `+Vercel project`, `list_teams`).
-  - **Varsa:** Statik site olarak deploy et. Framework “Other”, build yok, kök dizindeki `index.html`. Sonra adresi kullanıcıya ver.
-  - **Yoksa:** Kullanıcıya iki yolu sun:
-    1. `api.vercel.com` için token formu (`request_credential`). Kullanıcı bunu önceki oturumda bir kez reddetti; ancak kendisi isterse tekrar aç.
-    2. vercel.com/new üzerinden `enesseval/guitar`'ı kendisinin içe aktarması. Varsayılan dal bu dal olduğu için sonraki her push otomatik yayına girer.
+- **Adres:** https://guitar-one-sooty.vercel.app
+- Vercel projesi `guitar` (`prj_jPMyY7ZvBK0nDHNvtfXXJq0sGLPh`), takım “Enes' projects” (`team_WHviu8QPSnbrky9Hg3x5em7G`). Framework yok, build yok.
+- **Git bağlı değil.** Vercel, `enesseval/guitar`'ı bağlamayı reddetti (“GitHub hesabına Login Connection ekle”). Git kaynaklı deploy da `git_info_fail` ile düştü.
+- Bu yüzden şimdilik **push otomatik yayına girmez.** Güncellemek için Vercel MCP `create_deployment` ile `index.html`'i dosya olarak gönder: `project: "guitar"`, `target: "production"`, `files: [{file:"index.html", encoding:"utf-8", data:…}]`. Sonra `list_deployment_files` ile dönen `uid`'i yereldeki `sha1sum index.html` ile karşılaştır.
+- Kullanıcı Vercel'de GitHub'ı bağlarsa (Account Settings → Authentication → GitHub) `create_git_project` ile repo bağlanabilir. Ondan sonra varsayılan dala her push otomatik yayına girer.
 
 ## Kullanıcının kararları (bunlara uy)
 
