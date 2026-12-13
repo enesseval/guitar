@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gitar kat haritası</title>
-<meta name="claude:search" content="Gitar sapı üzerine 6., 5. ve 4. tel köklü kat (derece) haritalarını kendin 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, tellere dokununca nota sesi çalar; I ii iii IV V vi vii° kutuları işaretlediğin numaraları vurgular. Altta 3, 4 veya 5 perdelik akor diyagramına nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Koyu gül ağacı sap, sarı numaralar; fretboard ve chord chart editörü.">
+<meta name="claude:search" content="Gitar sapı üzerine kendi açtığın ve adlandırdığın sekmelerde kat (derece) haritalarını 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, 6. tel üstte; tellere dokununca nota sesi çalar. Ayrı bir bölümde I ii iii IV V vi vii° akor dereceleri tablosu var; 3, 4 veya 5 perdelik akor diyagramına nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Fretboard ve chord chart editörü.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -41,10 +41,17 @@ button,select,input{font:inherit;color:inherit}
 .pal .wide{width:auto;border-radius:22px;padding:0 14px;font:700 15px/1 Nunito,system-ui,sans-serif}
 .boardwrap{overflow-x:auto;margin:6px 0 0;padding-bottom:4px}
 .boardwrap svg{display:block;margin:0 0 0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:18px}
-.chip{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 4px;cursor:pointer;text-align:center;min-height:56px;font:800 clamp(22px,3.4vw,32px)/1 var(--hd)}
-.chip.maj{color:var(--maj)}.chip.min{color:var(--min)}.chip.dim{color:var(--dim)}
-.chip[aria-pressed=true]{border-color:var(--y);background:#3a2a10}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;color:var(--mut);cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.tabs button[aria-selected=true]{background:var(--y);color:#1a120e;border-color:var(--y)}
+.mname{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.mname .field{flex:1 1 260px;max-width:420px}
+.deg{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px clamp(12px,3vw,28px);margin-top:22px}
+.deg h3{margin:0 0 12px;font-size:22px}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-family:var(--hd);font-weight:800;line-height:1.1}
+.dgrid .n{color:var(--ink);font-size:clamp(20px,3.6vw,34px)}
+.dgrid .r{font-size:clamp(22px,4.2vw,40px)}
+.maj{color:var(--maj)}.min{color:var(--min)}.dim{color:var(--dim)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:15px;margin-top:10px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .alt{background:var(--alt)}
@@ -75,15 +82,15 @@ footer{color:var(--mut);font-size:14px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#1a120e;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:700;box-shadow:0 8px 30px #0008;z-index:9;max-width:calc(100% - 32px)}
 .toast button{min-height:40px;border:0;border-radius:10px;background:#1a120e;color:var(--y);padding:0 14px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.ed{grid-template-columns:minmax(0,1fr)}.edctl{max-width:none}}
-@media(max-width:560px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.cname{font-size:34px}}
-@media(prefers-reduced-motion:no-preference){.chip,.seg button,.card{transition:background .15s,border-color .15s,color .15s}}
+@media(max-width:560px){.cname{font-size:34px}}
+@media(prefers-reduced-motion:no-preference){.tabs button,.seg button,.card{transition:background .15s,border-color .15s,color .15s}}
 </style>
 </head>
 <body>
 <header class="band top">
   <div class="wrap">
     <h1>Gitar kat haritası</h1>
-    <p class="sub">6., 5. ve 4. tel köklü kat haritalarını kendin işaretle, sonra akorlarını kart olarak çiz. Her şey senin girdiğin gibi saklanır.</p>
+    <p class="sub">Kat haritalarını kendin oluştur ve işaretle, sonra akorlarını kart olarak çiz. Her şey senin girdiğin gibi saklanır.</p>
   </div>
 </header>
 
@@ -91,12 +98,15 @@ footer{color:var(--mut);font-size:14px}
 <section class="band" id="harita" aria-label="Kat haritası">
   <div class="wrap">
     <div class="bar">
-      <div class="seg" id="roots" role="group" aria-label="Hangi harita">
-        <button data-r="6">6. tel kökü</button><button data-r="5">5. tel kökü</button><button data-r="4">4. tel kökü</button>
-      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Haritalar"></div>
+      <button class="btn" id="madd" type="button">+ Yeni harita</button>
+    </div>
+    <div class="mname" id="mrow" style="margin-top:12px">
+      <label class="field" for="mname">Harita adı<input id="mname" autocomplete="off" placeholder="ör. 6. tel kökü"></label>
+      <button class="btn" id="mdel" type="button">Haritayı sil</button>
     </div>
 
-    <div class="bar" style="margin-top:12px">
+    <div class="bar" id="pbar" style="margin-top:12px">
       <div class="pal" id="pal" role="group" aria-label="Yerleştirilecek numara"></div>
       <button class="btn" id="mundo" type="button">Geri al</button>
       <button class="btn" id="mclear" type="button">Bu haritayı temizle</button>
@@ -104,21 +114,25 @@ footer{color:var(--mut);font-size:14px}
 
     <p class="info" id="info" aria-live="polite"></p>
     <div class="boardwrap" id="bw"><svg id="board" role="img" aria-label="Gitar sapı, kafa sağda"></svg></div>
-
-    <div class="chips" id="chips" role="group" aria-label="Akor dereceleri"></div>
-    <div class="legend">
-      <span><i style="background:var(--maj)"></i>Majör (I, IV, V)</span>
-      <span><i style="background:var(--min)"></i>Minör (ii, iii, vi)</span>
-      <span><i style="background:var(--dim)"></i>Eksik (vii°)</span>
-      <span>Bir dereceye dokun: işaretlediğin numaralardan o akorunkiler yanar.</span>
-    </div>
   </div>
 </section>
 
 <section class="band alt" id="akor" aria-labelledby="h-chord">
   <div class="wrap">
     <h2 id="h-chord">Akor kartı çiz</h2>
-    <p class="lead">Başlangıç perdesini ve kaç perde göreceğini seç. Numara seçip tellere dokunarak nokta koy; aynı yere tekrar dokunursan silinir. Kafanın yanındaki boşluğa dokunursan tel açık (o) ya da susturulmuş (×) olur. Altına akorun adını yaz.</p>
+    <p class="lead">Başlangıç perdesini ve kaç perde göreceğini seç. Numara seçip tellere dokunarak nokta koy; silmek için Silgi'yi seç. Kafanın yanındaki boşluğa dokunursan tel açık (o) ya da susturulmuş (×) olur. Altına akorun adını yaz.</p>
+    <div class="deg" aria-labelledby="h-deg">
+      <h3 id="h-deg">Akor dereceleri</h3>
+      <div class="dgrid">
+        <span class="n">1.</span><span class="n">2.</span><span class="n">3.</span><span class="n">4.</span><span class="n">5.</span><span class="n">6.</span><span class="n">7.</span>
+        <span class="r maj">I</span><span class="r min">ii</span><span class="r min">iii</span><span class="r maj">IV</span><span class="r maj">V</span><span class="r min">vi</span><span class="r dim">vii°</span>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--maj)"></i>Majör</span>
+        <span><i style="background:var(--min)"></i>Minör</span>
+        <span><i style="background:var(--dim)"></i>Eksik (dim)</span>
+      </div>
+    </div>
     <div class="ed">
       <div class="edfig">
         <svg id="chart" role="img" aria-label="Akor diyagramı"></svg>
@@ -163,15 +177,29 @@ const QC = ['maj','min','min','maj','maj','min','dim'];
 const COL = {maj:'#ff5fd2', min:'#5fb4ff', dim:'#3fdc7a'};
 const FRETS = 15, STR = [6,5,4,3,2,1];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const numCol = d => d == null ? '#ffd23f' : COL[QC[d]];
 
 /* ---------- storage ---------- */
 function load(name, fb){ try { const v = JSON.parse(localStorage.getItem(name)); return v ?? fb; } catch { return fb; } }
 function store(name, v){ try { localStorage.setItem(name, JSON.stringify(v)); } catch {} }
-const P = Object.assign({root:6, top:6}, load('kat.prefs', {}));
-const savePrefs = () => store('kat.prefs', {root:P.root, top:P.top});
-const MAPS = Object.assign({6:{}, 5:{}, 4:{}}, load('kat.maps', {}));
-const saveMaps = () => store('kat.maps', MAPS);
+const P = Object.assign({active:null}, load('kat.prefs', {}));
+const FLIP = P.top === 1;                          // eski "tel sırasını çevir" ayarıyla girilmiş veri
+const savePrefs = () => store('kat.prefs', {active:P.active});
+let maps = load('kat.maps2', null);
+if (!Array.isArray(maps)){                         // eski sabit 6/5/4 haritalarından, dolu olanları sekmeye çevir
+  const old = load('kat.maps', {}) || {};
+  maps = [];
+  for (const r of [6,5,4]){
+    let m = old[r] && typeof old[r] === 'object' ? old[r] : {};
+    if (FLIP) m = Object.fromEntries(Object.entries(m).map(([k, v]) => { const [st, f] = k.split('-'); return [(7 - +st) + '-' + f, v]; }));
+    if (Object.keys(m).length) maps.push({id:'m' + r, name:r + '. tel kökü', marks:m});
+  }
+  store('kat.maps2', maps);
+}
+maps = maps.filter(m => m && m.id && m.marks && typeof m.marks === 'object');
+const saveMaps = () => store('kat.maps2', maps);
+const cur = () => maps.find(m => m.id === P.active) || null;
+if (!cur()) P.active = maps.length ? maps[0].id : null;
+const numCol = d => d == null ? '#f6eee2' : '#ffd23f';
 
 /* ---------- sound ---------- */
 let AC = null;
@@ -198,9 +226,10 @@ function pluck(midi, delay=0){
 }
 
 /* ---------- board ---------- */
-const B = {pick:0, hl:null, hist:{6:[], 5:[], 4:[]}};
-const marks = () => MAPS[P.root];
+const B = {pick:0, hist:{}};
+const marks = () => cur() ? cur().marks : {};
 const rowIdx = s => 6 - s;                         // 6. tel en üstte, 1. tel en altta
+const mapName = m => m.name.trim() || 'Yeni harita';
 
 function drawBoard(){
   const bw = $('bw'), svg = $('board');
@@ -235,14 +264,10 @@ function drawBoard(){
   }
 
   const r = Math.min(17, Math.min(cw, sh) * .38);
-  const hlSet = B.hl === null ? null : [B.hl, (B.hl + 2) % 7, (B.hl + 4) % 7];
   for (const [key, d] of Object.entries(marks())){
     const [s, fr] = key.split('-').map(Number);
     const cx = cell(fr), cy = y(rowIdx(s));
-    const op = hlSet && !hlSet.includes(d) ? .15 : 1;
-    h += `<g opacity="${op}">`;
-    if (d === 0 || (hlSet && d === B.hl)) h += `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="none" stroke="${hlSet && d === B.hl ? '#fff' : '#ffd23f'}" stroke-width="3"/>`;
-    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${numCol(d)}"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r * 1.2}" fill="#1a120e">${d + 1}</text></g>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd23f"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r * 1.2}" fill="#1a120e">${d + 1}</text>`;
   }
   for (const s of STR) for (let fr = 0; fr <= FRETS; fr++){
     const x1 = fr === 0 ? nut : wire(fr), x2 = fr === 0 ? nut + open : wire(fr - 1), i = rowIdx(s);
@@ -252,49 +277,56 @@ function drawBoard(){
 }
 
 function renderInfo(extra){
-  const n = Object.keys(marks()).length;
-  $('info').innerHTML = extra || `<b>${P.root}. tel kökü</b> haritası · ${n ? n + ' numara işaretli' : 'henüz boş: numara seç, sapa dokun'}`;
+  const m = cur(), n = Object.keys(marks()).length;
+  if (extra) $('info').innerHTML = extra;
+  else if (!m) $('info').textContent = 'Henüz harita yok. “+ Yeni harita” ile ekle, adını sen koy.';
+  else $('info').innerHTML = `<b>${esc(mapName(m))}</b> · ${n ? n + ' numara işaretli' : 'boş: numara seç, sapa dokun'}`;
 }
 function renderControls(){
-  for (const b of $('roots').children) b.setAttribute('aria-pressed', +b.dataset.r === P.root);
+  const m = cur();
+  $('tabs').innerHTML = maps.map(x => `<button role="tab" data-id="${esc(x.id)}" aria-selected="${x.id === P.active}">${esc(mapName(x))}</button>`).join('');
+  $('tabs').hidden = !maps.length;
+  $('mrow').hidden = !m; $('pbar').hidden = !m;
+  if (m && document.activeElement !== $('mname')) $('mname').value = m.name;
   $('pal').innerHTML = [0,1,2,3,4,5,6].map(d => `<button data-p="${d}" aria-pressed="${B.pick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
     + `<button class="wide" data-p="-1" aria-pressed="${B.pick === -1}">Silgi</button>`;
-  $('mundo').disabled = !B.hist[P.root].length;
-  $('chips').innerHTML = ROM.map((r, i) => `<button class="chip ${QC[i]}" data-d="${i}" aria-pressed="${B.hl === i}">${r}</button>`).join('');
+  $('mundo').disabled = !(B.hist[P.active] || []).length;
+  $('mclear').disabled = !Object.keys(marks()).length;
 }
 function refreshMap(){ renderControls(); drawBoard(); renderInfo(); }
-function pushHist(){ const h = B.hist[P.root]; h.push(JSON.stringify(marks())); if (h.length > 100) h.shift(); }
+function pushHist(){ const h = B.hist[P.active] = B.hist[P.active] || []; h.push(JSON.stringify(marks())); if (h.length > 100) h.shift(); }
 
-$('roots').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; P.root = +b.dataset.r; B.hl = null; savePrefs(); refreshMap(); });
-$('pal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pick = +b.dataset.p; renderControls(); });
-$('mundo').addEventListener('click', () => { const h = B.hist[P.root]; if (!h.length) return; MAPS[P.root] = JSON.parse(h.pop()); saveMaps(); refreshMap(); });
-$('mclear').addEventListener('click', () => { if (!Object.keys(marks()).length) return; pushHist(); MAPS[P.root] = {}; saveMaps(); refreshMap(); });
-$('chips').addEventListener('click', e => {
-  const b = e.target.closest('[data-d]'); if (!b) return;
-  const d = +b.dataset.d;
-  B.hl = B.hl === d ? null : d;
-  renderControls(); drawBoard(); renderInfo();
-  if (B.hl !== null){
-    const set = [d, (d + 2) % 7, (d + 4) % 7];
-    const ms = Object.entries(marks()).filter(([, v]) => set.includes(v)).map(([k]) => { const [s, f] = k.split('-').map(Number); return TUN[s] + f; }).sort((a, b) => a - b);
-    ms.forEach((m, i) => pluck(m, i * .07));
-    renderInfo(`<b>${ROM[d]}</b> = ${set.map(x => x + 1).join('‑')} · haritanda ${ms.length ? ms.length + ' nokta yandı' : 'bu numaralar henüz yok'}`);
-  }
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; P.active = b.dataset.id; savePrefs(); refreshMap(); });
+$('madd').addEventListener('click', () => {
+  const id = 'm' + Date.now().toString(36);
+  maps.push({id, name:'', marks:{}}); P.active = id;
+  saveMaps(); savePrefs(); refreshMap();
+  $('mname').focus();
 });
+$('mname').addEventListener('input', e => { const m = cur(); if (!m) return; m.name = e.target.value; saveMaps(); renderControls(); renderInfo(); });
+$('mdel').addEventListener('click', () => {
+  const i = maps.findIndex(m => m.id === P.active); if (i < 0) return;
+  const gone = maps.splice(i, 1)[0];
+  P.active = maps.length ? maps[Math.min(i, maps.length - 1)].id : null;
+  saveMaps(); savePrefs(); refreshMap();
+  toast(`“${mapName(gone)}” silindi`, () => { maps.splice(i, 0, gone); P.active = gone.id; saveMaps(); savePrefs(); refreshMap(); });
+});
+$('pal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pick = +b.dataset.p; renderControls(); });
+$('mundo').addEventListener('click', () => { const h = B.hist[P.active]; const m = cur(); if (!h || !h.length || !m) return; m.marks = JSON.parse(h.pop()); saveMaps(); refreshMap(); });
+$('mclear').addEventListener('click', () => { const m = cur(); if (!m || !Object.keys(m.marks).length) return; pushHist(); m.marks = {}; saveMaps(); refreshMap(); });
 $('board').addEventListener('click', e => {
   const c = e.target.closest('[data-f]'); if (!c) return;
-  const s = +c.dataset.s, fr = +c.dataset.f, key = s + '-' + fr, m = marks();
-  pluck(TUN[s] + fr);
+  const s = +c.dataset.s, fr = +c.dataset.f, key = s + '-' + fr, m = cur();
   const where = `${s}. tel, ${fr === 0 ? 'açık' : fr + '. perde'}`;
+  if (!m){ pluck(TUN[s] + fr); renderInfo(`<b>${where}</b> · işaretlemek için önce “+ Yeni harita” ekle`); return; }
   if (B.pick === -1){
-    if (key in m){ pushHist(); delete m[key]; saveMaps(); }
+    if (key in m.marks){ pushHist(); delete m.marks[key]; saveMaps(); }
   } else {
-    pushHist();
-    if (m[key] === B.pick) delete m[key]; else m[key] = B.pick;
-    saveMaps();
+    pluck(TUN[s] + fr);                             // işaretli yere tekrar basınca sadece ses çalar
+    if (m.marks[key] !== B.pick){ pushHist(); m.marks[key] = B.pick; saveMaps(); }
   }
   renderControls(); drawBoard();
-  renderInfo(`<b>${where}</b>${key in m ? ' · ' + (m[key] + 1) + ' yazıldı' : ''}`);
+  renderInfo(`<b>${where}</b>${key in m.marks ? ' · ' + (m.marks[key] + 1) : ''}`);
 });
 
 /* ---------- chord chart (kafa sağda) ---------- */
@@ -319,7 +351,7 @@ function chartSVG(c, interactive){
     else if (v === 0) h += `<circle cx="${mx}" cy="${cy}" r="8" fill="none" stroke="#f6eee2" stroke-width="2.5"/>`;
     else {
       const d = c.labels ? c.labels[i] : null, cx = colX(v - c.start);
-      h += `<circle cx="${cx}" cy="${cy}" r="16" fill="${numCol(d)}"${d === 0 ? ' stroke="#fff" stroke-width="3"' : ''}/>`;
+      h += `<circle cx="${cx}" cy="${cy}" r="16" fill="${numCol(d)}"/>`;
       if (d != null) h += `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="19" fill="#1a120e">${d + 1}</text>`;
     }
     if (interactive){
@@ -338,14 +370,12 @@ let cpick = null, editingId = null;
 let cards = load('kat.cards', []);
 if (!Array.isArray(cards)) cards = [];
 cards = cards.filter(c => c && !c.ex).map(norm);    // eski sürümdeki örnek kartlar kaldırıldı
-/* Eski "tel sırasını çevir" ayarıyla (1. tel üstte) girilenleri, ekranda göründükleri yere taşı */
-if (P.top === 1){
-  for (const r of [6,5,4]) MAPS[r] = Object.fromEntries(Object.entries(MAPS[r]).map(([k, v]) => { const [st, f] = k.split('-'); return [(7 - +st) + '-' + f, v]; }));
+if (FLIP){                                          // eski çevrilmiş görünümde çizilen kartları ekrandaki tellerine taşı
   const rev = c => { c.frets = [...c.frets].reverse(); c.labels = [...c.labels].reverse(); };
   cards.forEach(rev); rev(E);
-  P.top = 6;
-  store('kat.maps', MAPS); store('kat.cards', cards); store('kat.draft2', E); savePrefs();
+  store('kat.cards', cards); store('kat.draft2', E);
 }
+savePrefs();
 const saveCards = () => store('kat.cards', cards);
 const saveDraft = () => store('kat.draft2', E);
 const sounding = c => STR.map((s, i) => c.frets[i] == null ? null : TUN[s] + c.frets[i]).filter(m => m != null);
@@ -357,7 +387,8 @@ function renderEditor(){
   $('sv').textContent = E.start;
   for (const b of $('widths').children) b.setAttribute('aria-pressed', +b.dataset.w === E.width);
   $('cpal').innerHTML = `<button class="wide" data-c="" aria-pressed="${cpick === null}">Boş nokta</button>`
-    + [0,1,2,3,4,5,6].map(d => `<button data-c="${d}" aria-pressed="${cpick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('');
+    + [0,1,2,3,4,5,6].map(d => `<button data-c="${d}" aria-pressed="${cpick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
+    + `<button class="wide" data-c="x" aria-pressed="${cpick === 'x'}">Silgi</button>`;
   const nm = E.name.trim();
   $('cname').textContent = nm || 'Akor adı';
   $('cname').classList.toggle('ph', !nm);
@@ -379,7 +410,7 @@ function setStart(v){
 $('sdn').addEventListener('click', () => setStart(E.start - 1));
 $('sup').addEventListener('click', () => setStart(E.start + 1));
 $('widths').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; E.width = +b.dataset.w; setStart(E.start); });
-$('cpal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cpick = b.dataset.c === '' ? null : +b.dataset.c; renderEditor(); });
+$('cpal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cpick = b.dataset.c === '' ? null : b.dataset.c === 'x' ? 'x' : +b.dataset.c; renderEditor(); });
 $('nm').addEventListener('input', e => { E.name = e.target.value; renderEditor(); });
 $('nt').addEventListener('input', e => { E.note = e.target.value; renderEditor(); });
 $('chart').addEventListener('click', e => {
@@ -390,7 +421,7 @@ $('chart').addEventListener('click', e => {
     if (E.frets[i] === 0) pluck(TUN[STR[i]]);
   } else {
     const i = +t.dataset.i, fr = E.start + +t.dataset.r;
-    if (E.frets[i] === fr && E.labels[i] === cpick){ E.frets[i] = null; E.labels[i] = null; }
+    if (cpick === 'x'){ if (E.frets[i] === fr){ E.frets[i] = null; E.labels[i] = null; } }
     else { E.frets[i] = fr; E.labels[i] = cpick; pluck(TUN[STR[i]] + fr); }
   }
   renderEditor();
@@ -399,13 +430,13 @@ function strum(c){ sounding(c).forEach((m, i) => pluck(m, i * .045)); }
 $('play').addEventListener('click', () => strum(E));
 $('clr').addEventListener('click', () => { E = blank(); editingId = null; renderEditor(); renderCards(); });
 $('save').addEventListener('click', () => {
-  if (!sounding(E).length){ toast('Önce en az bir nokta koy', false); return; }
+  if (!sounding(E).length){ toast('Önce en az bir nokta koy'); return; }
   const data = {start:E.start, width:E.width, frets:[...E.frets], labels:[...E.labels], name:E.name.trim(), note:E.note.trim()};
   const c = editingId && cards.find(c => c.id === editingId);
   if (c) Object.assign(c, data);
   else { editingId = 'c' + Date.now().toString(36); cards.push(Object.assign({id:editingId}, data)); }
   saveCards(); renderCards(); renderEditor();
-  toast('Kart kaydedildi', false);
+  toast('Kart kaydedildi');
 });
 
 /* ---------- cards ---------- */
@@ -422,16 +453,13 @@ function renderCards(){
       <div class="cr">${esc(c.note || '')}</div></div>`;
   }).join('');
 }
-let undoBuf = null, tTimer = null;
-function toast(msg, undo){
-  $('tmsg').textContent = msg; $('undo').hidden = !undo; $('toast').hidden = false;
-  clearTimeout(tTimer); tTimer = setTimeout(() => { $('toast').hidden = true; undoBuf = null; }, undo ? 6000 : 2200);
+let undoFn = null, tTimer = null;
+function toast(msg, fn){
+  undoFn = fn || null;
+  $('tmsg').textContent = msg; $('undo').hidden = !fn; $('toast').hidden = false;
+  clearTimeout(tTimer); tTimer = setTimeout(() => { $('toast').hidden = true; undoFn = null; }, fn ? 6000 : 2200);
 }
-$('undo').addEventListener('click', () => {
-  if (!undoBuf) return;
-  cards.splice(undoBuf.i, 0, undoBuf.c); undoBuf = null;
-  saveCards(); renderCards(); $('toast').hidden = true;
-});
+$('undo').addEventListener('click', () => { const f = undoFn; undoFn = null; $('toast').hidden = true; if (f) f(); });
 function openCard(id){
   const c = cards.find(c => c.id === id); if (!c) return;
   editingId = id;
@@ -444,10 +472,10 @@ $('cards').addEventListener('click', e => {
   if (del){
     const i = cards.findIndex(c => c.id === del.dataset.del);
     if (i < 0) return;
-    undoBuf = {i, c: cards[i]}; cards.splice(i, 1);
-    if (editingId === undoBuf.c.id) editingId = null;
+    const gone = cards.splice(i, 1)[0];
+    if (editingId === gone.id) editingId = null;
     saveCards(); renderCards(); renderEditor();
-    toast('Kart silindi', true);
+    toast('Kart silindi', () => { cards.splice(i, 0, gone); saveCards(); renderCards(); });
     return;
   }
   const card = e.target.closest('[data-id]'); if (card) openCard(card.dataset.id);
