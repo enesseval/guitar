@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gitar kat haritası</title>
+<meta name="claude:search" content="Gitar sapı üzerinde majör gamın derece (kat) haritalarını 6., 5. ve 4. tel köklü olarak gösteren ve kendin işaretleyip kontrol edebildiğin bir çalışma aracı. I ii iii IV V vi vii° akorlarına dokununca akor notaları sapta yanar. Altta 3, 4 veya 5 perdelik akor diyagramı çizip nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Koyu gül ağacı sap, sarı derece numaraları; fretboard ve chord chart editörü.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a120e;--panel:#241913;--alt:#2b1d16;--ink:#f6eee2;--mut:#c4b3a1;--line:#4a372b;--y:#ffd23f;--maj:#ff5fd2;--min:#5fb4ff;--dim:#3fdc7a;--bad:#ff5a4f;--wood:#3d2417;--wood2:#2c190f;--fret:#d6cfc2;--hd:'Baloo 2',ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(28px,4.5vw,40px);font-weight:800}
+h3{font-size:24px;font-weight:700;margin-top:36px}
+p{margin:.4em 0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--y);color:#1a120e;padding-block:clamp(20px,3vw,36px)}
+.hrow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.sub{font-size:17px;font-weight:600;max-width:60ch}
+.keyf{display:flex;flex-direction:column;font-weight:700;font-size:15px;gap:4px}
+.keyf select{min-height:48px;border-radius:12px;border:2px solid #1a120e;background:#fff8dc;color:#1a120e;padding:0 40px 0 14px;font-size:18px;font-weight:700;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1a120e 50%),linear-gradient(135deg,#1a120e 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;min-height:42px;padding:0 14px;border-radius:11px;cursor:pointer;font-weight:700;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--y);color:#1a120e}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--y);color:#1a120e;border-color:var(--y)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer;color:var(--mut)}
+.chk input{width:22px;height:22px;accent-color:var(--y)}
+.info{color:var(--mut);margin:14px 0 6px;min-height:1.55em}
+.info b{color:var(--ink)}
+.markbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0}
+.pal{display:flex;gap:6px;flex-wrap:wrap}
+.pal button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font:800 20px/1 var(--hd);cursor:pointer;color:var(--y)}
+.pal button[aria-pressed=true]{background:var(--y);color:#1a120e;border-color:var(--y)}
+.score{font-weight:700}
+.boardwrap{overflow-x:auto;margin:6px 0 0;padding-bottom:4px}
+.boardwrap svg{display:block;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:18px}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 4px 6px;cursor:pointer;text-align:center;min-height:64px}
+.chip .r{display:block;font:800 clamp(22px,3.4vw,32px)/1 var(--hd)}
+.chip .n{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-top:4px}
+.chip.maj .r{color:var(--maj)}.chip.min .r{color:var(--min)}.chip.dim .r{color:var(--dim)}
+.chip[aria-pressed=true]{border-color:var(--y);background:#3a2a10}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:15px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.alt{background:var(--alt)}
+.lead{color:var(--mut);max-width:62ch}
+.ed{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:24px 40px;margin-top:22px;align-items:start}
+.edfig{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;text-align:center}
+.edfig svg{display:block;margin:0 auto;max-width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cname{font:800 40px/1.05 var(--hd);color:var(--y);margin-top:6px;min-height:42px;overflow-wrap:anywhere}
+.cdet{color:var(--mut);font-weight:600}
+.cdet b{font-family:var(--hd);font-size:20px}
+.edctl{display:grid;gap:16px;align-content:start;max-width:520px}
+.field{display:grid;gap:6px;font-weight:700;font-size:15px;color:var(--mut)}
+.field input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;color:var(--ink)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:800 24px/1 var(--hd);cursor:pointer}
+.step output{min-width:3ch;text-align:center;font:800 26px/1 var(--hd);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.tip{font-size:15px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.card{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:34px 8px 12px;text-align:center;cursor:pointer}
+.card:hover,.card.on{border-color:var(--y)}
+.card svg{width:100%;height:auto;display:block}
+.card .cn{font:800 26px/1.05 var(--hd);color:var(--y);overflow-wrap:anywhere}
+.card .cr{font-size:14px;color:var(--mut);font-weight:600;overflow-wrap:anywhere}
+.card .del{position:absolute;top:0;right:2px;width:36px;height:36px;border-radius:10px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer}
+.card .del:hover{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#1a120e;background:var(--mut);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:2px}
+.empty{color:var(--mut);padding:20px;border:1px dashed var(--line);border-radius:16px}
+footer{color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#1a120e;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;font-weight:700;box-shadow:0 8px 30px #0008;z-index:9;max-width:calc(100% - 32px)}
+.toast button{min-height:40px;border:0;border-radius:10px;background:#1a120e;color:var(--y);padding:0 14px;font-weight:800;cursor:pointer}
+.toast[hidden]{display:none}
+@media(max-width:760px){.ed{grid-template-columns:minmax(0,1fr)}.edctl{max-width:none}}
+@media(max-width:560px){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}.cname{font-size:34px}}
+@media(prefers-reduced-motion:no-preference){.chip,.seg button,.card{transition:background .15s,border-color .15s,color .15s}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap hrow">
+    <div>
+      <h1>Gitar kat haritası</h1>
+      <p class="sub">6., 5. ve 4. tel köklü majör gam haritaları. Dereceleri ezberle, kendin işaretle, sonra akorlarını kart olarak çiz.</p>
+    </div>
+    <label class="keyf" for="key">Ton<select id="key"></select></label>
+  </div>
+</header>
+
+<main>
+<section class="band" id="harita" aria-labelledby="h-map">
+  <div class="wrap">
+    <h2 id="h-map" style="position:absolute;left:-9999px">Kat haritası</h2>
+    <div class="bar">
+      <div class="seg" id="roots" role="group" aria-label="Kök teli">
+        <button data-r="6">6. tel kökü</button><button data-r="5">5. tel kökü</button><button data-r="4">4. tel kökü</button>
+      </div>
+      <div class="seg" id="modes" role="group" aria-label="Mod">
+        <button data-m="show">Haritayı göster</button><button data-m="mark">Kendin işaretle</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="whole"> Tüm sap</label>
+      <button class="btn" id="flip" type="button">Tel sırasını çevir</button>
+    </div>
+
+    <div class="markbar" id="markbar" hidden>
+      <div class="pal" id="pal" role="group" aria-label="Yerleştirilecek derece"></div>
+      <button class="btn pri" id="check" type="button">Kontrol et</button>
+      <button class="btn" id="reveal" type="button">Cevabı göster</button>
+      <button class="btn" id="mclear" type="button">Temizle</button>
+      <span class="score" id="score" aria-live="polite"></span>
+    </div>
+
+    <p class="info" id="info" aria-live="polite"></p>
+    <div class="boardwrap" id="bw"><svg id="board" role="img" aria-label="Gitar sapı"></svg></div>
+
+    <div class="chips" id="chips" role="group" aria-label="Diyatonik akorlar"></div>
+    <div class="legend">
+      <span><i style="background:var(--maj)"></i>Majör (I, IV, V)</span>
+      <span><i style="background:var(--min)"></i>Minör (ii, iii, vi)</span>
+      <span><i style="background:var(--dim)"></i>Eksik (vii°)</span>
+      <span>Bir akora dokun: 1‑3‑5 notaları sapta yanar. Noktaya dokununca sesi çalar.</span>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="akor" aria-labelledby="h-chord">
+  <div class="wrap">
+    <h2 id="h-chord">Akor kartı çiz</h2>
+    <p class="lead">Başlangıç perdesini ve kaç perde göreceğini seç, tellere dokunarak nokta koy. Tellerin üstüne dokunursan açık (o) ya da susturulmuş (x) olur. Akorun adı otomatik bulunur; istersen kendin yaz.</p>
+    <div class="ed">
+      <div class="edfig">
+        <svg id="chart" role="img" aria-label="Akor diyagramı"></svg>
+        <div class="cname" id="cname"></div>
+        <div class="cdet" id="cdet"></div>
+      </div>
+      <div class="edctl">
+        <div class="field">Başlangıç perdesi
+          <div class="step"><button type="button" id="sdn" aria-label="Bir perde aşağı">−</button><output id="sv"></output><button type="button" id="sup" aria-label="Bir perde yukarı">+</button></div>
+        </div>
+        <div class="field">Perde sayısı
+          <div class="seg" id="widths" role="group" aria-label="Perde sayısı"><button data-w="3">3</button><button data-w="4">4</button><button data-w="5">5</button></div>
+        </div>
+        <div class="field">Nokta etiketi
+          <div class="seg" id="lbls" role="group" aria-label="Nokta etiketi"><button data-l="deg">Derece</button><button data-l="note">Nota</button><button data-l="none">Boş</button></div>
+        </div>
+        <label class="field" for="nm">Akor adı<input id="nm" autocomplete="off" placeholder="Boş bırakırsan otomatik"></label>
+        <label class="field" for="nt">Not<input id="nt" autocomplete="off" placeholder="ör. 5. tel kökü, barre"></label>
+        <div class="btns">
+          <button class="btn" id="play" type="button">Çal</button>
+          <button class="btn pri" id="save" type="button">Karta kaydet</button>
+          <button class="btn" id="clr" type="button">Yeni / temizle</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>Kartlarım</h3>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">Kartlar ve ayarlar bu tarayıcıda saklanır. Standart akort (E A D G B E), 15 perde.</div></footer>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="undo">Geri al</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TUN = {6:40, 5:45, 4:50, 3:55, 2:59, 1:64};
+const MAJ = [0,2,4,5,7,9,11];
+const ROM = ['I','ii','iii','IV','V','vi','vii°'];
+const SUF = ['','m','m','','','m','dim'];
+const QC = ['maj','min','min','maj','maj','min','dim'];
+const COL = {maj:'var(--maj)', min:'var(--min)', dim:'var(--dim)'};
+const LET = 'CDEFGAB', SOL = ['Do','Re','Mi','Fa','Sol','La','Si'], NAT = [0,2,4,5,7,9,11];
+const KEYS = [[0,0],[1,1],[2,1],[3,2],[4,2],[5,3],[6,3],[7,4],[8,5],[9,5],[10,6],[11,6]]; // pc, letter
+const SH = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FL = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const FRETS = 15;
+const STR = [6,5,4,3,2,1];
+const mod = (a, n=12) => ((a % n) + n) % n;
+const acc = a => a > 0 ? '♯'.repeat(a) : a < 0 ? '♭'.repeat(-a) : '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const scaleCache = {};
+function scale(k){
+  if (scaleCache[k]) return scaleCache[k];
+  const li = KEYS[k][1];
+  return scaleCache[k] = MAJ.map((m, i) => {
+    const L = (li + i) % 7, a = mod(mod(k + m) - NAT[L] + 6) - 6;
+    return LET[L] + acc(a);
+  });
+}
+const flatKey = k => [1,3,5,8,10].includes(k);
+const degOf = (midi, k) => MAJ.indexOf(mod(midi - k));
+function noteName(pc, k){
+  const d = MAJ.indexOf(mod(pc - k));
+  return d >= 0 ? scale(k)[d] : (flatKey(k) ? FL : SH)[mod(pc)];
+}
+const keyLabel = k => { const n = scale(k)[0]; return n + ' · ' + SOL[LET.indexOf(n[0])] + n.slice(1); };
+
+/* ---------- storage ---------- */
+function load(name, fb){ try { const v = JSON.parse(localStorage.getItem(name)); return v ?? fb; } catch { return fb; } }
+function store(name, v){ try { localStorage.setItem(name, JSON.stringify(v)); } catch {} }
+const P = Object.assign({key:7, root:6, top:6, whole:false, lbl:'deg'}, load('kat.prefs', {}));
+const savePrefs = () => store('kat.prefs', {key:P.key, root:P.root, top:P.top, whole:P.whole, lbl:P.lbl});
+
+/* ---------- sound ---------- */
+let AC = null;
+function ctx(){
+  try {
+    if (!AC){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+    if (AC.state === 'suspended') AC.resume();
+    return AC;
+  } catch { return null; }
+}
+function pluck(midi, delay=0){
+  const a = ctx(); if (!a) return;
+  const t = a.currentTime + delay + .01, f = 440 * 2 ** ((midi - 69) / 12);
+  const o = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain();
+  o.type = 'sawtooth'; o.frequency.value = f;
+  lp.type = 'lowpass'; lp.Q.value = 1;
+  lp.frequency.setValueAtTime(Math.min(f * 8, 9000), t);
+  lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 1.2);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(.16, t + .004);
+  g.gain.exponentialRampToValueAtTime(.0008, t + 2.2);
+  o.connect(lp); lp.connect(g); g.connect(a.destination);
+  o.start(t); o.stop(t + 2.3);
+}
+
+/* ---------- map logic ---------- */
+function mapNotes(k, r){
+  const f = mod(k - TUN[r]);
+  const notes = [], seen = new Set();
+  for (const s of [1,2,3,4,5,6]) for (let fr = f; fr <= f + 4; fr++){
+    const m = TUN[s] + fr, d = degOf(m, k);
+    if (d < 0 || seen.has(m)) continue;   // aynı ses iki telde varsa ince teldeki kalır
+    seen.add(m); notes.push({s, fr, d, m});
+  }
+  return {f, notes};
+}
+function wholeNotes(k){
+  const out = [];
+  for (const s of STR) for (let fr = 0; fr <= FRETS; fr++){
+    const m = TUN[s] + fr, d = degOf(m, k);
+    if (d >= 0) out.push({s, fr, d, m});
+  }
+  return out;
+}
+
+/* ---------- board state ---------- */
+const B = {mode:'show', hl:null, pick:0, marks:{}, checked:false};
+
+function geo(){
+  const w = $('bw').clientWidth || 700, vert = w < 620;
+  if (vert){
+    const sh = Math.min(56, (w - 46) / 5.6), cB = 32 + sh * .5, aB = 22, open = 40, cw = 48;
+    return {vert, sh, cB, aB, open, cw, W: cB + sh * 5.5 + 6, H: aB + open + cw * FRETS + 14};
+  }
+  const aB = 24, open = 38, cw = Math.max(40, (w - aB - open - 10) / FRETS), sh = Math.min(46, Math.max(36, cw * .85)), cB = 8 + sh * .5;
+  return {vert, sh, cB, aB, open, cw, W: aB + open + cw * FRETS + 10, H: cB + sh * 5.5 + 26};
+}
+
+function drawBoard(){
+  const g = geo(), svg = $('board');
+  const {vert, sh, cB, aB, open, cw} = g;
+  const wire = n => aB + open + n * cw;
+  const cell = fr => fr === 0 ? aB + open / 2 : aB + open + (fr - .5) * cw;
+  const idx = s => vert ? 6 - s : (P.top === 6 ? 6 - s : s - 1);
+  const ac = i => cB + i * sh;
+  const P2 = (a, c) => vert ? [c, a] : [a, c];
+  const line = (a1, c1, a2, c2, st) => { const [x1,y1] = P2(a1,c1), [x2,y2] = P2(a2,c2); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${st}/>`; };
+  const rect = (a1, a2, c1, c2, st) => { const [x1,y1] = P2(a1,c1), [x2,y2] = P2(a2,c2); return `<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" ${st}/>`; };
+  const txt = (a, c, t, st) => { const [x,y] = P2(a,c); return `<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" ${st}>${t}</text>`; };
+  const circ = (a, c, r, st) => { const [x,y] = P2(a,c); return `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`; };
+
+  svg.setAttribute('width', g.W); svg.setAttribute('height', g.H);
+  svg.setAttribute('viewBox', `0 0 ${g.W} ${g.H}`);
+
+  const k = P.key, {f, notes} = mapNotes(k, P.root);
+  const c0 = ac(-.5), c1 = ac(5.5);
+  let h = `<defs><linearGradient id="wd" x1="0" y1="0" x2="${vert?1:0}" y2="${vert?0:1}"><stop offset="0" stop-color="#4a2c1c"/><stop offset="1" stop-color="#2c190f"/></linearGradient></defs>`;
+  h += rect(wire(0), wire(FRETS), c0, c1, 'fill="url(#wd)" rx="4"');
+  // inlays
+  for (const n of [3,5,7,9,15]) h += circ(cell(n), ac(2.5), 6, 'fill="#e9dfcf" opacity=".55"');
+  h += circ(cell(12), ac(1.5), 6, 'fill="#e9dfcf" opacity=".55"') + circ(cell(12), ac(3.5), 6, 'fill="#e9dfcf" opacity=".55"');
+  // map window
+  const wa = f === 0 ? aB + 2 : wire(f - 1);
+  h += rect(wa, wire(f + 4), c0 - 4, c1 + 4, 'fill="#ffd23f" fill-opacity=".08" stroke="#ffd23f" stroke-width="2" stroke-dasharray="6 5" rx="8"');
+  // frets
+  for (let n = 1; n <= FRETS; n++) h += line(wire(n), c0, wire(n), c1, 'stroke="#d6cfc2" stroke-width="2.5"');
+  h += line(wire(0), c0, wire(0), c1, 'stroke="#f2ead9" stroke-width="7"');
+  // strings
+  for (const s of STR){
+    const i = idx(s);
+    h += line(aB + 4, ac(i), wire(FRETS), ac(i), `stroke="#e8e0d2" stroke-opacity=".85" stroke-width="${(.7 + (s - 1) * .32).toFixed(2)}"`);
+    h += txt(aB - 12, ac(i), s, 'font-size="13" fill="#c4b3a1" font-weight="700"');
+  }
+  // fret numbers
+  for (let n = 1; n <= FRETS; n++){
+    const big = [3,5,7,9,12,15].includes(n);
+    h += vert ? txt(cell(n), 12, n, `font-size="${big?15:12}" fill="${big?'#f6eee2':'#8d7a68'}" font-weight="700"`)
+              : txt(cell(n), c1 + 14, n, `font-size="${big?15:12}" fill="${big?'#f6eee2':'#8d7a68'}" font-weight="700"`);
+  }
+
+  const r = Math.min(17, Math.min(cw, sh) * .38);
+  const hlSet = B.hl === null ? null : [B.hl, (B.hl + 2) % 7, (B.hl + 4) % 7];
+  const dot = (n, opts={}) => {
+    const a = cell(n.fr), c = ac(idx(n.s));
+    let op = opts.dim ? .28 : 1;
+    if (hlSet && !hlSet.includes(n.d)) op = .14;
+    let s = `<g opacity="${op}">`;
+    if (opts.ghost){
+      s += circ(a, c, r, `fill="none" stroke="${COL[QC[n.d]]}" stroke-width="2.5" stroke-dasharray="4 3"`);
+      s += txt(a, c, n.d + 1, `font-family="Baloo 2" font-weight="800" font-size="${r*1.15}" fill="${COL[QC[n.d]]}"`);
+      return s + '</g>';
+    }
+    const isRoot = n.d === 0, isChordRoot = hlSet && n.d === B.hl;
+    if (isRoot || isChordRoot) s += circ(a, c, r + 4, `fill="none" stroke="${isChordRoot ? '#fff' : '#ffd23f'}" stroke-width="3"`);
+    s += circ(a, c, r, `fill="${COL[QC[n.d]]}"`);
+    s += txt(a, c, n.d + 1, `font-family="Baloo 2" font-weight="800" font-size="${r*1.2}" fill="#1a120e"`);
+    return s + '</g>';
+  };
+
+  if (B.mode === 'show'){
+    if (P.whole){
+      const inMap = new Set(notes.map(n => n.s + '-' + n.fr));
+      for (const n of wholeNotes(k)) if (!inMap.has(n.s + '-' + n.fr)) h += dot(n, {dim:true});
+    }
+    for (const n of notes) h += dot(n);
+  } else {
+    const ans = new Map(notes.map(n => [n.s + '-' + n.fr, n]));
+    for (const [key, d] of Object.entries(B.marks)){
+      const [s, fr] = key.split('-').map(Number);
+      const a = cell(fr), c = ac(idx(s));
+      if (B.checked){
+        const right = ans.get(key)?.d === d;
+        if (right) h += dot({s, fr, d});
+        else h += circ(a, c, r, 'fill="#1a120e" stroke="#ff5a4f" stroke-width="3"') + txt(a, c, d + 1, `font-family="Baloo 2" font-weight="800" font-size="${r*1.2}" fill="#ff5a4f"`) + line(a - r*.75, c + r*.75, a + r*.75, c - r*.75, 'stroke="#ff5a4f" stroke-width="2.5"');
+      } else {
+        h += circ(a, c, r, 'fill="#1a120e" stroke="#ffd23f" stroke-width="2.5"') + txt(a, c, d + 1, `font-family="Baloo 2" font-weight="800" font-size="${r*1.25}" fill="#ffd23f"`);
+      }
+    }
+    if (B.checked) for (const n of notes) if (!((n.s + '-' + n.fr) in B.marks)) h += dot(n, {ghost:true});
+  }
+  // hit areas
+  for (const s of STR) for (let fr = 0; fr <= FRETS; fr++){
+    const a1 = fr === 0 ? aB + 2 : wire(fr - 1), a2 = fr === 0 ? wire(0) : wire(fr), i = idx(s);
+    h += rect(a1, a2, ac(i - .5), ac(i + .5), `fill="transparent" data-s="${s}" data-f="${fr}" style="cursor:pointer"`);
+  }
+  svg.innerHTML = h;
+  renderInfo(f);
+}
+
+function renderInfo(f, extra){
+  const k = P.key, sc = scale(k);
+  let t = `<b>${sc[0]} majör</b> · kök ${P.root}. telde, ${f === 0 ? 'açık tel' : f + '. perde'} · kat ${f === 0 ? 'açık–4.' : f + '.–' + (f + 4) + '.'} perdeler`;
+  if (B.hl !== null) t += ` · <b>${sc[B.hl]}${SUF[B.hl]}</b> = ${B.hl+1}‑${(B.hl+2)%7+1}‑${(B.hl+4)%7+1} (${sc[B.hl]} ${sc[(B.hl+2)%7]} ${sc[(B.hl+4)%7]})`;
+  if (extra) t = extra;
+  $('info').innerHTML = t;
+}
+
+function renderChips(){
+  const sc = scale(P.key);
+  $('chips').innerHTML = ROM.map((r, i) =>
+    `<button class="chip ${QC[i]}" data-d="${i}" aria-pressed="${B.hl === i}"><span class="r">${r}</span><span class="n">${sc[i]}${SUF[i]}</span></button>`).join('');
+}
+function renderControls(){
+  for (const b of $('roots').children) b.setAttribute('aria-pressed', +b.dataset.r === P.root);
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === B.mode);
+  $('whole').checked = P.whole;
+  $('whole').closest('label').hidden = B.mode !== 'show';
+  $('markbar').hidden = B.mode !== 'mark';
+  $('pal').innerHTML = [0,1,2,3,4,5,6].map(d => `<button data-p="${d}" aria-pressed="${B.pick === d}" aria-label="${d+1}. derece">${d+1}</button>`).join('');
+}
+function resetMarks(){ B.marks = {}; B.checked = false; $('score').textContent = ''; }
+function refreshMap(){ renderControls(); renderChips(); drawBoard(); }
+
+/* ---------- board events ---------- */
+$('key').innerHTML = KEYS.map(([pc]) => `<option value="${pc}">${keyLabel(pc)}</option>`).join('');
+$('key').value = P.key;
+$('key').addEventListener('change', e => { P.key = +e.target.value; savePrefs(); resetMarks(); refreshMap(); renderEditor(); });
+$('roots').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; P.root = +b.dataset.r; savePrefs(); resetMarks(); refreshMap(); });
+$('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; B.mode = b.dataset.m; B.hl = null; resetMarks(); refreshMap(); });
+$('whole').addEventListener('change', e => { P.whole = e.target.checked; savePrefs(); drawBoard(); });
+$('flip').addEventListener('click', () => { P.top = P.top === 6 ? 1 : 6; savePrefs(); drawBoard(); });
+$('pal').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; B.pick = +b.dataset.p; renderControls(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  const d = +b.dataset.d;
+  B.hl = B.hl === d ? null : d;
+  renderChips(); drawBoard();
+  if (B.hl !== null){
+    const {notes} = mapNotes(P.key, P.root);
+    const tones = notes.filter(n => [d, (d+2)%7, (d+4)%7].includes(n.d)).sort((a,b) => a.m - b.m);
+    tones.forEach((n, i) => pluck(n.m, i * .07));
+  }
+});
+$('board').addEventListener('click', e => {
+  const c = e.target.closest('[data-f]'); if (!c) return;
+  const s = +c.dataset.s, fr = +c.dataset.f, key = s + '-' + fr, m = TUN[s] + fr, d = degOf(m, P.key);
+  if (B.mode === 'mark'){
+    if (B.marks[key] === B.pick) delete B.marks[key]; else B.marks[key] = B.pick;
+    B.checked = false; $('score').textContent = '';
+    drawBoard();
+    return;
+  }
+  pluck(m);
+  const nm = noteName(m, P.key);
+  renderInfo(0, `<b>${s}. tel, ${fr === 0 ? 'açık' : fr + '. perde'}</b> · ${nm} · ${d >= 0 ? `<b>${d+1}. derece</b> (${ROM[d]} akorunun kökü: ${scale(P.key)[d]}${SUF[d]})` : 'bu ses gamın dışında'}`);
+});
+$('check').addEventListener('click', () => {
+  const {notes} = mapNotes(P.key, P.root);
+  const ans = new Map(notes.map(n => [n.s + '-' + n.fr, n.d]));
+  let ok = 0, bad = 0;
+  for (const [key, d] of Object.entries(B.marks)) ans.get(key) === d ? ok++ : bad++;
+  B.checked = true;
+  $('score').innerHTML = ok === notes.length && !bad ? `<span style="color:var(--dim)">Tamamı doğru! ${ok}/${notes.length}</span>` : `${ok}/${notes.length} doğru${bad ? `, <span style="color:var(--bad)">${bad} yanlış</span>` : ''} · kesikli daireler eksikler`;
+  drawBoard();
+});
+$('reveal').addEventListener('click', () => {
+  B.marks = Object.fromEntries(mapNotes(P.key, P.root).notes.map(n => [n.s + '-' + n.fr, n.d]));
+  B.checked = true; $('score').textContent = 'Doğru harita bu. Temizleyip tekrar dene.'; drawBoard();
+});
+$('mclear').addEventListener('click', () => { resetMarks(); drawBoard(); });
+
+/* ---------- chord detection ---------- */
+const CH = [
+  ['', [0,4,7]], ['m', [0,3,7]], ['dim', [0,3,6]], ['aug', [0,4,8]], ['sus4', [0,5,7]], ['sus2', [0,2,7]],
+  ['7', [0,4,7,10]], ['maj7', [0,4,7,11]], ['m7', [0,3,7,10]], ['m7♭5', [0,3,6,10]], ['dim7', [0,3,6,9]],
+  ['6', [0,4,7,9]], ['m6', [0,3,7,9]], ['add9', [0,2,4,7]], ['madd9', [0,2,3,7]], ['7sus4', [0,5,7,10]], ['5', [0,7]]
+];
+const FAM = {'':'maj','7':'maj','maj7':'maj','6':'maj','add9':'maj','m':'min','m7':'min','m6':'min','madd9':'min','dim':'dim','m7♭5':'dim','dim7':'dim'};
+const DIA7 = ['maj7','m7','m7','maj7','7','m7','m7♭5'];
+function sounding(c){ return STR.map((s, i) => c.frets[i] == null ? null : TUN[s] + c.frets[i]).filter(m => m != null); }
+function detect(c, k){
+  const ms = sounding(c);
+  if (!ms.length) return null;
+  const bass = mod(ms[0]);
+  const pcs = [...new Set(ms.map(m => mod(m)))];
+  if (pcs.length === 1) return {name: noteName(pcs[0], k), rom: null, single: true};
+  let best = null;
+  for (const root of pcs){
+    const rel = new Set(pcs.map(p => mod(p - root)));
+    for (const [suf, iv] of CH){
+      let score = 0;
+      if (rel.size === iv.length && iv.every(x => rel.has(x))) score = 3;
+      else if (iv.includes(7) && !rel.has(7) && rel.size === iv.length - 1 && iv.every(x => x === 7 || rel.has(x)) && iv.length > 2) score = 1;
+      if (!score) continue;
+      if (root === bass) score += 2;
+      if (!best || score > best.score) best = {root, suf, score};
+    }
+  }
+  if (!best) return {name: '?', rom: null, pcs};
+  let name = noteName(best.root, k) + best.suf;
+  if (best.root !== bass) name += '/' + noteName(bass, k);
+  const d = MAJ.indexOf(mod(best.root - k));
+  let rom = null;
+  if (d >= 0 && FAM[best.suf] === QC[d]){
+    rom = ROM[d];
+    if (best.suf === DIA7[d]) rom += best.suf === 'm7♭5' ? '' : '7';
+    if (best.suf === 'm7♭5') rom = 'viiø7';
+    if (['6','m6','add9','madd9'].includes(best.suf)) rom += ' (' + best.suf.replace('m','') + ')';
+  }
+  return {name, rom, outside: d < 0 || FAM[best.suf] !== QC[d]};
+}
+
+/* ---------- chord chart ---------- */
+function chartSVG(c, k, lbl, interactive){
+  const sx = 44, ry = 50, L = 44, T = 40, w = c.width;
+  const W = L + sx * 5 + 30, H = T + ry * w + 34;
+  const x = i => L + i * sx, y = r => T + r * ry;
+  let h = `<rect x="${x(0)}" y="${y(0)}" width="${sx*5}" height="${ry*w}" fill="#3d2417" rx="2"/>`;
+  for (let r = 0; r <= w; r++) h += `<line x1="${x(0)}" y1="${y(r)}" x2="${x(5)}" y2="${y(r)}" stroke="#d6cfc2" stroke-width="2"/>`;
+  if (c.start === 1) h += `<rect x="${x(0)-2}" y="${y(0)-7}" width="${sx*5+4}" height="8" fill="#f2ead9" rx="2"/>`;
+  else h += `<text x="${x(0)-22}" y="${y(.5)}" dy=".35em" text-anchor="end" font-family="Baloo 2" font-weight="800" font-size="20" fill="#ffd23f">${c.start}</text>`;
+  STR.forEach((s, i) => h += `<line x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(w)}" stroke="#e8e0d2" stroke-width="${(.8 + (s-1)*.35).toFixed(2)}"/>`);
+  STR.forEach((s, i) => {
+    const v = c.frets[i], m = v == null ? null : TUN[s] + v;
+    if (v == null) h += `<text x="${x(i)}" y="${T-18}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#c4b3a1">×</text>`;
+    else if (v === 0) h += `<circle cx="${x(i)}" cy="${T-18}" r="8" fill="none" stroke="#f6eee2" stroke-width="2.5"/>`;
+    else {
+      const d = degOf(m, k), col = d >= 0 ? COL[QC[d]] : '#c4b3a1';
+      const cy = y(v - c.start + .5);
+      h += `<circle cx="${x(i)}" cy="${cy}" r="17" fill="${col}"${d === 0 ? ' stroke="#ffd23f" stroke-width="3"' : ''}/>`;
+      const t = lbl === 'deg' ? (d >= 0 ? d + 1 : '•') : lbl === 'note' ? noteName(m, k) : '';
+      if (t !== '') h += `<text x="${x(i)}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${String(t).length > 1 ? 15 : 20}" fill="#1a120e">${t}</text>`;
+    }
+    if (m != null) h += `<text x="${x(i)}" y="${y(w) + 18}" dy=".35em" text-anchor="middle" font-size="13" font-weight="700" fill="#c4b3a1">${noteName(m, k)}</text>`;
+  });
+  if (interactive){
+    STR.forEach((s, i) => {
+      h += `<rect x="${x(i)-sx/2}" y="0" width="${sx}" height="${T-2}" fill="transparent" data-top="${i}" style="cursor:pointer"/>`;
+      for (let r = 0; r < w; r++) h += `<rect x="${x(i)-sx/2}" y="${y(r)}" width="${sx}" height="${ry}" fill="transparent" data-i="${i}" data-r="${r}" style="cursor:pointer"/>`;
+    });
+  }
+  return {h, W, H};
+}
+
+/* ---------- editor state ---------- */
+const blank = () => ({start:1, width:4, frets:[null,null,null,null,null,null], name:'', note:''});
+let E = load('kat.draft', null) || {start:2, width:4, frets:[null,2,4,4,3,2], name:'', note:''};
+let editingId = null;
+let cards = load('kat.cards', null);
+if (!Array.isArray(cards)) cards = [
+  {id:'ex1', ex:true, key:7, start:3, width:3, frets:[3,5,5,4,3,3], name:'', note:'6. tel kökü, barre'},
+  {id:'ex2', ex:true, key:7, start:3, width:3, frets:[null,3,5,5,5,3], name:'', note:'5. tel kökü'},
+  {id:'ex3', ex:true, key:7, start:5, width:3, frets:[null,5,7,7,7,5], name:'', note:'5. tel kökü'},
+  {id:'ex4', ex:true, key:7, start:1, width:3, frets:[0,2,2,0,0,0], name:'', note:'açık akor'}
+];
+const saveCards = () => store('kat.cards', cards);
+const saveDraft = () => store('kat.draft', E);
+
+function renderEditor(){
+  const {h, W, H} = chartSVG(E, P.key, P.lbl, true);
+  const svg = $('chart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  svg.innerHTML = h;
+  $('sv').textContent = E.start;
+  for (const b of $('widths').children) b.setAttribute('aria-pressed', +b.dataset.w === E.width);
+  for (const b of $('lbls').children) b.setAttribute('aria-pressed', b.dataset.l === P.lbl);
+  const det = detect(E, P.key);
+  $('cname').textContent = E.name.trim() || (det ? det.name : '—');
+  let d = '';
+  if (!det) d = 'Henüz nokta yok';
+  else {
+    if (E.name.trim() && !det.single) d += `Algılanan: ${esc(det.name)} · `;
+    d += det.single ? 'Tek nota' : det.rom ? `<b>${esc(det.rom)}</b> · ${esc(scale(P.key)[0])} majör tonunda` : `${esc(scale(P.key)[0])} majör tonunun dışında`;
+  }
+  $('cdet').innerHTML = d;
+  $('save').textContent = editingId ? 'Kartı güncelle' : 'Karta kaydet';
+  if (document.activeElement !== $('nm')) $('nm').value = E.name;
+  if (document.activeElement !== $('nt')) $('nt').value = E.note;
+  saveDraft();
+}
+
+function setStart(v){
+  E.start = Math.max(1, Math.min(FRETS - E.width + 1, v));
+  E.frets = E.frets.map(f => f == null || f === 0 || (f >= E.start && f < E.start + E.width) ? f : null);
+  renderEditor();
+}
+$('sdn').addEventListener('click', () => setStart(E.start - 1));
+$('sup').addEventListener('click', () => setStart(E.start + 1));
+$('widths').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; E.width = +b.dataset.w; setStart(E.start); });
+$('lbls').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; P.lbl = b.dataset.l; savePrefs(); renderEditor(); renderCards(); });
+$('nm').addEventListener('input', e => { E.name = e.target.value; renderEditor(); });
+$('nt').addEventListener('input', e => { E.note = e.target.value; saveDraft(); });
+$('chart').addEventListener('click', e => {
+  const t = e.target.closest('[data-top],[data-i]'); if (!t) return;
+  if (t.dataset.top != null){
+    const i = +t.dataset.top;
+    E.frets[i] = E.frets[i] === 0 ? null : 0;
+    if (E.frets[i] === 0) pluck(TUN[STR[i]]);
+  } else {
+    const i = +t.dataset.i, fr = E.start + +t.dataset.r;
+    E.frets[i] = E.frets[i] === fr ? null : fr;
+    if (E.frets[i] != null) pluck(TUN[STR[i]] + fr);
+  }
+  renderEditor();
+});
+function strum(c){ sounding(c).forEach((m, i) => pluck(m, i * .045)); }
+$('play').addEventListener('click', () => strum(E));
+$('clr').addEventListener('click', () => { E = blank(); E.start = Math.max(1, mapNotes(P.key, P.root).f || 1); editingId = null; renderEditor(); renderCards(); });
+$('save').addEventListener('click', () => {
+  if (!sounding(E).length){ toast('Önce en az bir nota koy', false); return; }
+  const data = {key:P.key, start:E.start, width:E.width, frets:[...E.frets], name:E.name.trim(), note:E.note.trim()};
+  if (editingId){
+    const c = cards.find(c => c.id === editingId);
+    if (c){ Object.assign(c, data); delete c.ex; }
+  } else {
+    const id = 'c' + Date.now().toString(36);
+    cards.push(Object.assign({id}, data));
+    editingId = id;
+  }
+  saveCards(); renderCards(); renderEditor();
+  toast('Kart kaydedildi', false);
+});
+
+/* ---------- cards ---------- */
+function renderCards(){
+  const box = $('cards');
+  if (!cards.length){ box.innerHTML = '<div class="empty">Henüz kart yok. Yukarıda bir akor çizip “Karta kaydet”e bas.</div>'; return; }
+  box.innerHTML = cards.map(c => {
+    const {h, W, H} = chartSVG(c, c.key, P.lbl, false);
+    const det = detect(c, c.key);
+    const name = c.name || (det ? det.name : '—');
+    const sub = [det && det.rom ? det.rom + ' · ' + scale(c.key)[0] + ' tonu' : scale(c.key)[0] + ' tonu', c.note].filter(Boolean).map(esc).join(' · ');
+    return `<div class="card${c.id === editingId ? ' on' : ''}" data-id="${esc(c.id)}" role="button" tabindex="0" aria-label="${esc(name)} kartını düzenle">
+      <button class="del" data-del="${esc(c.id)}" aria-label="Kartı sil">×</button>
+      <svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${h}</svg>
+      <div class="cn">${esc(name)}${c.ex ? '<span class="tag">örnek</span>' : ''}</div>
+      <div class="cr">${sub}</div></div>`;
+  }).join('');
+}
+let undoBuf = null, tTimer = null;
+function toast(msg, undo){
+  $('tmsg').textContent = msg; $('undo').hidden = !undo; $('toast').hidden = false;
+  clearTimeout(tTimer); tTimer = setTimeout(() => { $('toast').hidden = true; undoBuf = null; }, undo ? 6000 : 2200);
+}
+$('undo').addEventListener('click', () => {
+  if (!undoBuf) return;
+  cards.splice(undoBuf.i, 0, undoBuf.c); undoBuf = null;
+  saveCards(); renderCards(); $('toast').hidden = true;
+});
+function openCard(id){
+  const c = cards.find(c => c.id === id); if (!c) return;
+  editingId = id;
+  E = {start:c.start, width:c.width, frets:[...c.frets], name:c.name || '', note:c.note || ''};
+  if (c.key !== P.key){ P.key = c.key; $('key').value = c.key; savePrefs(); resetMarks(); refreshMap(); }
+  renderEditor(); renderCards(); strum(c);
+  $('chart').scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+$('cards').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del){
+    const i = cards.findIndex(c => c.id === del.dataset.del);
+    if (i < 0) return;
+    undoBuf = {i, c: cards[i]}; cards.splice(i, 1);
+    if (editingId === undoBuf.c.id) editingId = null;
+    saveCards(); renderCards(); renderEditor();
+    toast('Kart silindi', true);
+    return;
+  }
+  const card = e.target.closest('[data-id]'); if (card) openCard(card.dataset.id);
+});
+$('cards').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card')){ e.preventDefault(); openCard(e.target.dataset.id); }
+});
+
+/* ---------- boot ---------- */
+refreshMap();
+renderEditor();
+renderCards();
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = $('bw').clientWidth; if (Math.abs(w - lastW) > 4){ lastW = w; drawBoard(); } });
+ro.observe($('bw'));
+}
+</script>
+</body>
+</html>
