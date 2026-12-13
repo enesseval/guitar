@@ -6,6 +6,6 @@ Kat haritalarını ve akorları kendin işaretleyip saklayabildiğin tek sayfal�
 - **İşaretleme:** 1–7 numarasını seçip sapa dokunursun. İşaretli bir yere tekrar dokunmak silmez, sadece sesi çalar; silmek için Silgi'yi seç. Geri al ve temizle var.
 - **Sap:** Kafa sağda (hocanın görüntüsündeki gibi), 6. tel en üstte, 1. tel en altta. Dokununca o tel/perdenin sesi çalar.
 - **Akor dereceleri:** 1.–7. ile I ii iii IV V vi vii° tablosu ayrı bir blokta (majör pembe, minör mavi, eksik yeşil). 1–7 numaralarının her birinin kendi rengi var; derece tablosunun renklerinden farklıdır.
-- **Akor kartı:** 3/4/5 perdelik diyagramda nokta koy (istersen üstüne numara yaz), açık/susturulmuş teli işaretle, akorun adını kendin yaz ve kart olarak kaydet.
+- **Akor kartı:** 3/4/5 perdelik diyagramda nokta koy (istersen üstüne numara yaz), Barre ile barre çizgisi çiz (bir uca, sonra aynı perdede diğer uca dokun), açık/susturulmuş teli işaretle, akorun adını kendin yaz ve kart olarak kaydet.
 
 Veriler tarayıcıda (localStorage) saklanır. Kurulum gerekmez: `index.html` dosyasını tarayıcıda açman yeterli.

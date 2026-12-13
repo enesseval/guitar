@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gitar kat haritası</title>
-<meta name="claude:search" content="Gitar sapı üzerine kendi açtığın ve adlandırdığın sekmelerde kat (derece) haritalarını her biri ayrı renkli 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, 6. tel üstte; tellere dokununca nota sesi çalar. Ayrı bir bölümde I ii iii IV V vi vii° akor dereceleri tablosu var; 3, 4 veya 5 perdelik akor diyagramına nokta koyup akor adını yazarak kart olarak kaydedebilirsin. Fretboard ve chord chart editörü.">
+<meta name="claude:search" content="Gitar sapı üzerine kendi açtığın ve adlandırdığın sekmelerde kat (derece) haritalarını her biri ayrı renkli 1–7 numaralarıyla işaretleyip saklayabildiğin bir çalışma defteri. Kafa sağda, 6. tel üstte; tellere dokununca nota sesi çalar. Ayrı bir bölümde I ii iii IV V vi vii° akor dereceleri tablosu var; 3, 4 veya 5 perdelik akor diyagramına nokta ve barre çizgisi koyup akor adını yazarak kart olarak kaydedebilirsin. Fretboard ve chord chart editörü.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -69,6 +69,7 @@ button,select,input{font:inherit;color:inherit}
 .step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font:800 24px/1 var(--hd);cursor:pointer}
 .step output{min-width:3ch;text-align:center;font:800 26px/1 var(--hd);color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
+.tip{margin:2px 0 0;font-weight:600;color:var(--ink);min-height:1.55em}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}
 .card{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:34px 8px 12px;text-align:center;cursor:pointer}
 .card:hover,.card.on{border-color:var(--y)}
@@ -120,7 +121,7 @@ footer{color:var(--mut);font-size:14px}
 <section class="band alt" id="akor" aria-labelledby="h-chord">
   <div class="wrap">
     <h2 id="h-chord">Akor kartı çiz</h2>
-    <p class="lead">Başlangıç perdesini ve kaç perde göreceğini seç. Numara seçip tellere dokunarak nokta koy; silmek için Silgi'yi seç. Kafanın yanındaki boşluğa dokunursan tel açık (o) ya da susturulmuş (×) olur. Altına akorun adını yaz.</p>
+    <p class="lead">Başlangıç perdesini ve kaç perde göreceğini seç. Numara seçip tellere dokunarak nokta koy; silmek için Silgi'yi seç. Barre için Barre'yi seçip barrenin iki ucundaki tellere aynı perdede dokun. Kafanın yanındaki boşluğa dokunursan tel açık (o) ya da susturulmuş (×) olur. Altına akorun adını yaz.</p>
     <div class="deg" aria-labelledby="h-deg">
       <h3 id="h-deg">Akor dereceleri</h3>
       <div class="dgrid">
@@ -148,6 +149,7 @@ footer{color:var(--mut);font-size:14px}
         </div>
         <div class="field">Noktaya yazılacak
           <div class="pal" id="cpal" role="group" aria-label="Noktaya yazılacak numara"></div>
+          <p class="tip" id="chint" aria-live="polite"></p>
         </div>
         <label class="field" for="nm">Akor adı<input id="nm" autocomplete="off" placeholder="ör. Am"></label>
         <label class="field" for="nt">Not<input id="nt" autocomplete="off" placeholder="ör. ii akoru, 5. tel kökü"></label>
@@ -331,12 +333,14 @@ $('board').addEventListener('click', e => {
 });
 
 /* ---------- chord chart (kafa sağda) ---------- */
-function chartSVG(c, interactive){
+const inBarre = (b, i) => i >= Math.min(b.a, b.b) && i <= Math.max(b.a, b.b);
+function chartSVG(c, interactive, pend){
   const cw = 52, sh = 38, padL = 14, open = 36, T = 26, w = c.width;
   const W = padL + cw * w + open, H = T + sh * 5.5 + 40;
   const nut = padL + cw * w;
   const colX = r => nut - (r + .5) * cw;            // r=0 başlangıç perdesi, sola doğru artar
-  const y = i => T + i * sh;
+  const y = i => T + i * sh;                         // i: 0 = 6. tel (üstte) … 5 = 1. tel (altta)
+  const barres = c.barres || [];
   let h = `<rect x="${padL}" y="${y(-.5)}" width="${cw * w}" height="${sh * 6}" fill="#3d2417" rx="3"/>`;
   for (let r = 0; r <= w; r++) h += `<line x1="${nut - r * cw}" y1="${y(-.5)}" x2="${nut - r * cw}" y2="${y(5.5)}" stroke="#d6cfc2" stroke-width="2"/>`;
   if (c.start === 1) h += `<rect x="${nut - 1}" y="${y(-.5)}" width="8" height="${sh * 6}" fill="#f2ead9" rx="2"/>`;
@@ -344,13 +348,17 @@ function chartSVG(c, interactive){
     const n = c.start + r;
     h += `<text x="${colX(r)}" y="${y(5.5) + 18}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="${r === 0 ? 20 : 15}" fill="${r === 0 ? '#ffd23f' : '#8d7a68'}">${n}</text>`;
   }
+  STR.forEach((s, i) => h += `<line x1="${padL}" y1="${y(i)}" x2="${nut}" y2="${y(i)}" stroke="#e8e0d2" stroke-width="${(.8 + (s - 1) * .35).toFixed(2)}"/>`);
+  for (const bar of barres){
+    const lo = Math.min(bar.a, bar.b), hi = Math.max(bar.a, bar.b);
+    h += `<rect x="${colX(bar.fr - c.start) - 12}" y="${y(lo) - 14}" width="24" height="${y(hi) - y(lo) + 28}" rx="12" fill="#f6eee2" fill-opacity=".9" stroke="#1a120e" stroke-opacity=".35"/>`;
+  }
+  if (pend) h += `<circle cx="${colX(pend.fr - c.start)}" cy="${y(pend.i)}" r="17" fill="none" stroke="#f6eee2" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   STR.forEach((s, i) => {
-    const row = rowIdx(s), cy = y(row), v = c.frets[i];
-    h += `<line x1="${padL}" y1="${cy}" x2="${nut}" y2="${cy}" stroke="#e8e0d2" stroke-width="${(.8 + (s - 1) * .35).toFixed(2)}"/>`;
-    const mx = nut + open / 2 + 3;
-    if (v == null) h += `<text x="${mx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#c4b3a1">×</text>`;
+    const cy = y(i), v = c.frets[i], mx = nut + open / 2 + 3;
+    if (v == null && !barres.some(bar => inBarre(bar, i))) h += `<text x="${mx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#c4b3a1">×</text>`;
     else if (v === 0) h += `<circle cx="${mx}" cy="${cy}" r="8" fill="none" stroke="#f6eee2" stroke-width="2.5"/>`;
-    else {
+    else if (v != null){
       const d = c.labels ? c.labels[i] : null, cx = colX(v - c.start);
       h += `<circle cx="${cx}" cy="${cy}" r="16" fill="${numCol(d)}"/>`;
       if (d != null) h += `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="19" fill="#1a120e">${d + 1}</text>`;
@@ -364,8 +372,8 @@ function chartSVG(c, interactive){
 }
 
 /* ---------- editor ---------- */
-const blank = () => ({start:1, width:4, frets:[null,null,null,null,null,null], labels:[null,null,null,null,null,null], name:'', note:''});
-const norm = c => Object.assign(blank(), c, {labels: Array.isArray(c.labels) ? c.labels : [null,null,null,null,null,null]});
+const blank = () => ({start:1, width:4, frets:[null,null,null,null,null,null], labels:[null,null,null,null,null,null], barres:[], name:'', note:''});
+const norm = c => Object.assign(blank(), c, {labels: Array.isArray(c.labels) ? c.labels : [null,null,null,null,null,null], barres: Array.isArray(c.barres) ? c.barres : []});
 let E = norm(load('kat.draft2', blank()));
 let cpick = null, editingId = null;
 let cards = load('kat.cards', []);
@@ -379,17 +387,25 @@ if (FLIP){                                          // eski çevrilmiş görün�
 savePrefs();
 const saveCards = () => store('kat.cards', cards);
 const saveDraft = () => store('kat.draft2', E);
-const sounding = c => STR.map((s, i) => c.frets[i] == null ? null : TUN[s] + c.frets[i]).filter(m => m != null);
+function effFret(c, i){                            // barre altındaki tel, üstünde daha yüksek nokta yoksa barre perdesinden çalar
+  let f = c.frets[i];
+  for (const bar of c.barres || []) if (inBarre(bar, i) && (f == null || f < bar.fr)) f = bar.fr;
+  return f;
+}
+const sounding = c => STR.map((s, i) => { const f = effFret(c, i); return f == null ? null : TUN[s] + f; }).filter(m => m != null);
+let pend = null;                                    // barrenin ilk ucu
 
 function renderEditor(){
-  const {h, W, H} = chartSVG(E, true), svg = $('chart');
+  const {h, W, H} = chartSVG(E, true, pend), svg = $('chart');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
   svg.innerHTML = h;
   $('sv').textContent = E.start;
   for (const b of $('widths').children) b.setAttribute('aria-pressed', +b.dataset.w === E.width);
   $('cpal').innerHTML = `<button class="wide" data-c="" aria-pressed="${cpick === null}">Boş nokta</button>`
     + [0,1,2,3,4,5,6].map(d => `<button data-c="${d}" style="--c:${NC[d]}" aria-pressed="${cpick === d}" aria-label="${d + 1} numarası">${d + 1}</button>`).join('')
+    + `<button class="wide" data-c="b" aria-pressed="${cpick === 'b'}">Barre</button>`
     + `<button class="wide" data-c="x" aria-pressed="${cpick === 'x'}">Silgi</button>`;
+  $('chint').textContent = cpick === 'b' ? (pend ? 'Şimdi aynı perdede barrenin diğer ucundaki tele dokun.' : 'Barre: önce barrenin bir ucundaki tele, sonra aynı perdede diğer ucuna dokun.') : cpick === 'x' ? 'Silgi: noktaya ya da barreye dokun.' : '';
   const nm = E.name.trim();
   $('cname').textContent = nm || 'Akor adı';
   $('cname').classList.toggle('ph', !nm);
@@ -406,12 +422,14 @@ function setStart(v){
     if (!ok) E.labels[i] = null;
     return ok ? f : null;
   });
+  E.barres = E.barres.filter(bar => bar.fr >= E.start && bar.fr < E.start + E.width);
+  pend = null;
   renderEditor();
 }
 $('sdn').addEventListener('click', () => setStart(E.start - 1));
 $('sup').addEventListener('click', () => setStart(E.start + 1));
 $('widths').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; E.width = +b.dataset.w; setStart(E.start); });
-$('cpal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cpick = b.dataset.c === '' ? null : b.dataset.c === 'x' ? 'x' : +b.dataset.c; renderEditor(); });
+$('cpal').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cpick = b.dataset.c === '' ? null : 'xb'.includes(b.dataset.c) ? b.dataset.c : +b.dataset.c; pend = null; renderEditor(); });
 $('nm').addEventListener('input', e => { E.name = e.target.value; renderEditor(); });
 $('nt').addEventListener('input', e => { E.note = e.target.value; renderEditor(); });
 $('chart').addEventListener('click', e => {
@@ -422,17 +440,28 @@ $('chart').addEventListener('click', e => {
     if (E.frets[i] === 0) pluck(TUN[STR[i]]);
   } else {
     const i = +t.dataset.i, fr = E.start + +t.dataset.r;
-    if (cpick === 'x'){ if (E.frets[i] === fr){ E.frets[i] = null; E.labels[i] = null; } }
-    else { E.frets[i] = fr; E.labels[i] = cpick; pluck(TUN[STR[i]] + fr); }
+    if (cpick === 'x'){
+      if (E.frets[i] === fr){ E.frets[i] = null; E.labels[i] = null; }
+      else E.barres = E.barres.filter(bar => !(bar.fr === fr && inBarre(bar, i)));
+    } else if (cpick === 'b'){
+      pluck(TUN[STR[i]] + fr);
+      if (!pend || pend.fr !== fr) pend = {i, fr};
+      else if (pend.i === i) pend = null;
+      else {
+        const nb = {fr, a:Math.min(pend.i, i), b:Math.max(pend.i, i)};
+        E.barres = E.barres.filter(bar => !(bar.fr === fr && bar.a <= nb.b && bar.b >= nb.a));
+        E.barres.push(nb); pend = null;
+      }
+    } else { E.frets[i] = fr; E.labels[i] = cpick; pluck(TUN[STR[i]] + fr); }
   }
   renderEditor();
 });
 function strum(c){ sounding(c).forEach((m, i) => pluck(m, i * .045)); }
 $('play').addEventListener('click', () => strum(E));
-$('clr').addEventListener('click', () => { E = blank(); editingId = null; renderEditor(); renderCards(); });
+$('clr').addEventListener('click', () => { E = blank(); pend = null; editingId = null; renderEditor(); renderCards(); });
 $('save').addEventListener('click', () => {
   if (!sounding(E).length){ toast('Önce en az bir nokta koy'); return; }
-  const data = {start:E.start, width:E.width, frets:[...E.frets], labels:[...E.labels], name:E.name.trim(), note:E.note.trim()};
+  const data = {start:E.start, width:E.width, frets:[...E.frets], labels:[...E.labels], barres:E.barres.map(b => ({...b})), name:E.name.trim(), note:E.note.trim()};
   const c = editingId && cards.find(c => c.id === editingId);
   if (c) Object.assign(c, data);
   else { editingId = 'c' + Date.now().toString(36); cards.push(Object.assign({id:editingId}, data)); }
@@ -464,7 +493,7 @@ $('undo').addEventListener('click', () => { const f = undoFn; undoFn = null; $('
 function openCard(id){
   const c = cards.find(c => c.id === id); if (!c) return;
   editingId = id;
-  E = norm(JSON.parse(JSON.stringify(c))); delete E.id;
+  E = norm(JSON.parse(JSON.stringify(c))); delete E.id; pend = null;
   renderEditor(); renderCards(); strum(c);
   $('chart').scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
